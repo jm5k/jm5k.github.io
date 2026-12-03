@@ -8,6 +8,17 @@ These rules are binding for all agents.
 
 ---
 
+## Search and sharing metadata
+
+- Lead page titles with the tool's purpose in ordinary language, followed by
+  Linear Clock Lab branding. Keep each title distinct and concise.
+- Descriptions summarize actual page capabilities with natural wording;
+  avoid keyword lists, unsupported claims, and ranking promises.
+- Keep Open Graph and Twitter titles/descriptions aligned with the page's
+  search metadata. Current calendar tools use evergreen titles rather than
+  fixed years that can become stale.
+- Metadata changes do not require adding visible titles to minimalist clocks.
+
 # 1. Spacing Rules
 
 ## 1.1 Global Spacing Scale

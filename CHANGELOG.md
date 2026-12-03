@@ -1,3 +1,64 @@
+## Unreleased
+
+Date: 2026-12-03
+Short Title: Clarify Search Titles And Descriptions
+Summary:
+
+Rewrote search titles and descriptions for all 15 public pages to describe
+each tool in ordinary language, with consistent Linear Clock Lab branding.
+Aligned Open Graph and Twitter previews with the same copy.
+
+LCL Technical Details:
+
+- HTML: Updated title, description, og:title, og:description, twitter:title,
+  and twitter:description only. Examples include World Clock, Multiple
+  Countdown Timers, and Moon Phase Calendar.
+- Titles distinguish the homepage, minimal clock, and customizable clock.
+  Descriptions reflect implemented capabilities without unsupported traffic,
+  medical, keyword-volume, or ranking claims.
+- CSS, JavaScript, design tokens, navigation, canonical URLs, robots settings,
+  visible headings, accessibility, layout, and dark-mode enforcement unchanged.
+- Documentation: Added metadata conventions, owner-reported Search Console
+  status, current local work, validation, and remaining measurement limits.
+
+Files Touched:
+
+- index.html
+- clock.html
+- task-planner-lc.html
+- multi-clock.html
+- clock_presets.html
+- focus.html
+- stopwatch.html
+- timer.html
+- time-calculator.html
+- date-calculator.html
+- time-zone-converter.html
+- dashboard.html
+- todo.html
+- about.html
+- moon-phases.html
+- UI_RULES.md
+- ROADMAP.md
+- VERIFICATION.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- PASS: All 14 automated suites, including site/time/docs/lunar checks.
+- PASS: Reviewed metadata-only head differences and matching social copy.
+- NOT RUN: Browser/social previews, deployment, recrawl, or traffic measurement.
+  User can inspect browser tab titles and social previews after publishing.
+
+Risks & Edge Cases:
+
+- Search engines may choose different titles/snippets. Traffic gains are
+  unverified; Search Console data was not inspected.
+- No fixed year added to calendar titles; no tracker or dependency added.
+- No commit, push, or development server operation performed.
+
+---
+
 Date: 2026-11-21
 Short Title: Prepare Approved Clock Update Checkpoint
 Summary:

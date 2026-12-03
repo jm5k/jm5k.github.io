@@ -7,6 +7,13 @@ for implemented tools and [VERIFICATION.md](VERIFICATION.md) for current checks.
 
 ## Active work
 
+Search metadata refresh (2026-12-03): the owner requested clearer page titles
+and descriptions. Updated all 15 public pages locally, including matching
+social previews. Search Console is already set up per the owner, who reports
+minimal traffic and mostly bots; no account data or traffic attribution was
+independently inspected. Search impact remains unmeasured until deployment
+and subsequent performance review. No further marketing work is authorized.
+
 The owner approved F04 Multi-Clock. Direct numeric zone rendering and live
 offset/dropdown refresh are implemented locally, with regression coverage for
 DST gaps/repeats, host-zone independence, selection/order, and saved-list

@@ -2,6 +2,26 @@
 
 ## Automated checks
 
+## Search metadata refresh: 2026-12-03
+
+- Updated titles, meta descriptions, and Open Graph/Twitter titles and
+  descriptions for all 15 sitemap-listed pages. Copy describes existing
+  capabilities; calendar wording remains evergreen.
+- PASS: All 14 tests/*.test.js suites, including site-audit and docs-audit.
+- PASS: Compared each edited head with its pre-edit snapshot: only the six
+  intended metadata values and incidental blank-line whitespace changed.
+  All titles and social previews match reviewed copy. Descriptions are unique
+  and 144-159 characters; this is an editorial choice, not a Google limit.
+- NOT RUN: Browser/social-platform preview acceptance, deployment, search
+  recrawl, ranking, click-through, or traffic measurement. No commit/push.
+- Owner reports Search Console is already configured and traffic is minimal,
+  mostly bots. No Search Console export or account was accessed; no independent
+  diagnosis of traffic quality or keyword demand was made.
+- Guidance consulted: [Google title links](https://developers.google.com/search/docs/appearance/title-link)
+  and [search snippets](https://developers.google.com/search/docs/appearance/snippet).
+
+### Available commands
+
 Run these dependency-free checks from the repository root with Node.js:
 
     node tests/time-utils.test.js
