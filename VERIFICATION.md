@@ -1,5 +1,22 @@
 # Linear Clock Lab Verification
 
+## Date Calculator guide: 2026-12-03
+
+- Added static usage guidance, three worked examples, and three native
+  expandable answers below the calculator, before the footer. Existing mode
+  panels, inputs, calculations, metadata, and scripts are unchanged.
+- PASS: date-utils, site-audit (15 public pages), docs-audit, inline script
+  syntax, and source placement below the calculator.
+- PASS: Executed eight assertions against LCLDate for the documented results:
+  Dec 3-25, 2026 = 22 days; Jan 1, 2027 + 90 days = Apr 1; Feb 1-Mar 1 =
+  29 days in 2028 and 28 in 2027; Jan 31, 2027 + 1 month = Feb 28;
+  Feb 29, 2028 + 1 year = Feb 28, 2029; adjacent dates = 1, same date = 0.
+- NOT RUN: Browser visual, narrow-window, keyboard, and screen-reader acceptance.
+  Confirm the calculator remains first, examples wrap without overflow, and
+  all three answers open/close with keyboard and show visible focus.
+- No development server, commit, push, or deployment. Search traffic effects
+  are unmeasured. The documented overnight Today limitation remains F08.
+
 ## Automated checks
 
 ## Search metadata refresh: 2026-12-03

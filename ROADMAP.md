@@ -12,7 +12,15 @@ and descriptions. Updated all 15 public pages locally, including matching
 social previews. Search Console is already set up per the owner, who reports
 minimal traffic and mostly bots; no account data or traffic attribution was
 independently inspected. Search impact remains unmeasured until deployment
-and subsequent performance review. No further marketing work is authorized.
+and subsequent performance review. The Date Calculator content follow-up below
+is approved; other marketing work remains unapproved.
+
+Date Calculator guide (2026-12-03): the owner approved a compact explanation,
+three worked examples, and common questions below the calculator. Implemented
+locally without calculation changes. Browser acceptance and deployment remain
+pending. After publishing, compare page impressions, clicks, and search terms
+over four weeks, extending the window if the sample remains small; no traffic
+improvement has been established.
 
 The owner approved F04 Multi-Clock. Direct numeric zone rendering and live
 offset/dropdown refresh are implemented locally, with regression coverage for

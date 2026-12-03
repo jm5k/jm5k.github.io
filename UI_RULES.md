@@ -19,6 +19,12 @@ These rules are binding for all agents.
   fixed years that can become stale.
 - Metadata changes do not require adding visible titles to minimalist clocks.
 
+Date Calculator keeps its usage guide below the calculator and before the
+footer. Use existing dark panel/color tokens, a flexible three-example grid,
+semantic headings, and native details/summary answers with visible keyboard
+focus. The calculator remains the first primary interaction; explanations do
+not introduce navigation, tracking, or extra form controls.
+
 # 1. Spacing Rules
 
 ## 1.1 Global Spacing Scale

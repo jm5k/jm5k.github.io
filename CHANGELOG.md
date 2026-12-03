@@ -1,6 +1,53 @@
 ## Unreleased
 
 Date: 2026-12-03
+Short Title: Explain Date Calculator With Examples
+Summary:
+
+Added a compact guide below Date Calculator to explain its modes and help
+visitors reproduce useful calculations. Includes three worked examples and
+expandable answers about counting rules, month boundaries, and business days.
+
+LCL Technical Details:
+
+- HTML: Added a labeled guide section, semantic example headings, and native
+  details/summary answers before the existing footer.
+- CSS: Added page-local guide/example styling using existing dark tokens,
+  flexible grid wrapping, and visible summary keyboard focus.
+- Copy: Explains days until an event, 90-day shifts, leap years, inclusive
+  counts, month/year clamping, and calendar versus business days. Documents
+  the existing page-open Today reference and overnight reload workaround.
+- JavaScript, calculation behavior, shared tokens, navigation, metadata,
+  dependencies, and dark-mode enforcement are unchanged.
+
+Files Touched:
+
+- date-calculator.html
+- README.md
+- COMPONENTS.md
+- UI_RULES.md
+- ROADMAP.md
+- VERIFICATION.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- PASS: date-utils, site-audit, docs-audit, inline script syntax, source
+  placement, and eight numerical example/FAQ assertions against LCLDate.
+- NOT RUN: Browser/desktop appearance, narrow-window wrapping, keyboard, and
+  screen-reader acceptance. Open each answer and confirm visible focus.
+- No storage changes; existing inputs remain session-only.
+
+Risks & Edge Cases:
+
+- Examples use explicit fixed dates rather than changing daily results.
+  Existing F08 overnight reference behavior is documented, not repaired.
+- Search performance requires observation after deployment; no ranking or
+  traffic gains established. No commit, push, or server operation performed.
+
+---
+
+Date: 2026-12-03
 Short Title: Clarify Search Titles And Descriptions
 Summary:
 

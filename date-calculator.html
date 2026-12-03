@@ -242,6 +242,45 @@
 
     [hidden] { display: none !important; }
 
+    .date-guide {
+      margin-top: 26px;
+      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .date-guide h2 {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .date-guide h3 {
+      margin: 0 0 8px;
+      color: var(--fg);
+      font-size: 0.94rem;
+    }
+
+    .date-guide p { margin: 0 0 12px; color: var(--muted); }
+    .date-guide strong { color: var(--fg); }
+    .date-guide .guide-heading { margin-top: 22px; }
+    .date-examples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 18px;
+    }
+    .date-guide details { padding: 12px 0; border-top: 1px solid var(--line); }
+    .date-guide summary { color: var(--fg); cursor: pointer; }
+    .date-guide summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    .date-guide details p { margin: 10px 0 0; }
+
     footer {
       margin-top: 26px;
       color: var(--muted);
@@ -457,6 +496,74 @@
         <div id="error-pattern" class="error" role="status" hidden></div>
       </section>
     </div>
+
+    <section class="date-guide" aria-labelledby="date-guide-title">
+      <h2 id="date-guide-title">How to use the date calculator</h2>
+      <p>Find the number of days between dates, add or subtract calendar time,
+        or look up a weekday. Choose a mode above and change its inputs to see
+        the result immediately. Calculations run in your browser; dates are
+        not uploaded.</p>
+      <p><strong>From Now</strong> counts forward or backward from the local date
+        when you opened the page. <strong>Between Dates</strong> compares two
+        dates. <strong>Add / Subtract</strong> shifts a date by days, weeks,
+        months, or years. <strong>Day of Week</strong> looks up a weekday, and
+        <strong>Pattern Finder</strong> finds dates such as the last Friday of
+        a month. If you leave the page open overnight, reload it to refresh
+        the reference date used by From Now and Today.</p>
+
+      <h2 class="guide-heading">Date calculation examples</h2>
+      <div class="date-examples">
+        <article>
+          <h3>Days until an event</h3>
+          <p>In <strong>Between Dates</strong>, set the start to December 3, 2026
+            and the end to December 25, 2026. The result is <strong>22 days</strong>,
+            or 3 weeks and 1 day. For your own event, use Today to set the
+            start date, then enter the event date.</p>
+        </article>
+        <article>
+          <h3>A date 90 days later</h3>
+          <p>In <strong>Add / Subtract</strong>, start with January 1, 2027,
+            choose Add, and enter 90 days. The result is
+            <strong>April 1, 2027</strong>. To find 90 days from your current
+            reference date instead, choose From Now, enter 90, and select Future.</p>
+        </article>
+        <article>
+          <h3>A difference across leap day</h3>
+          <p>In <strong>Between Dates</strong>, compare February 1, 2028 with
+            March 1, 2028. The result is <strong>29 days</strong> because 2028
+            is a leap year. The same dates in 2027 are 28 days apart.</p>
+        </article>
+      </div>
+
+      <h2 class="guide-heading">Common date calculation questions</h2>
+      <details>
+        <summary>Does the day count include both dates?</summary>
+        <p>Between Dates measures the gap between calendar dates. January 1
+          to January 2 is 1 day, and the same date entered twice is 0 days.
+          It does not count both endpoints as separate included days. If you
+          need an inclusive count of dates, add 1 to the displayed gap.</p>
+        <p>Reversing the dates keeps the displayed day count positive; the
+          direction message tells you whether the end is before or after
+          the start.</p>
+      </details>
+      <details>
+        <summary>How are months and leap years handled?</summary>
+        <p>The calculator uses Gregorian calendar rules, including leap days.
+          Adding a month is different from adding 30 days. When the original
+          day does not exist in the destination month, the result uses that
+          month's last valid day: January 31, 2027 plus 1 month is
+          February 28, 2027. February 29, 2028 plus 1 year becomes
+          February 28, 2029.</p>
+      </details>
+      <details>
+        <summary>Does this calculate business days or elapsed hours?</summary>
+        <p>This tool counts calendar days, including Saturdays, Sundays, and
+          holidays. It does not exclude nonworking days or apply a regional
+          holiday calendar. Date differences compare dates rather than elapsed
+          hours, so daylight-saving clock changes do not add or remove a
+          calendar day.</p>
+      </details>
+    </section>
 
     <footer>Minimal time, maximum clarity. | &copy; 2025&ndash;2026 jm5k</footer>
   </main>

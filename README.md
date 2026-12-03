@@ -194,6 +194,12 @@ clamp-to-valid-date rule otherwise, so January 31 plus one month becomes the
 last valid day of February. Inputs are session-only and years 1 through 9999 are
 supported.
 
+A compact guide below the Date Calculator explains the five modes, with
+worked examples for event countdowns, 90-day shifts, and leap-day differences.
+Expandable answers cover endpoint counting, month/year clamping, and calendar
+versus business days. From Now and Today use the local date captured when the
+page opens; reload after leaving it open overnight.
+
 ---
 
 ## Time Zone Converter Overview
