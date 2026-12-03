@@ -1,6 +1,55 @@
 ## Unreleased
 
 Date: 2026-12-03
+Short Title: Explain Time Calculator With Examples
+Summary:
+
+Added a compact guide below Time Calculator, matching the Date Calculator
+guide. Explains the four modes with three worked examples and expandable
+answers about time formats, midnight, and conversion limits.
+
+LCL Technical Details:
+
+- HTML: Added a labeled time-guide section before the footer, three semantic
+  example articles, and three native details/summary question-and-answer items.
+- CSS: Added page-local guide and flexible example-grid styling using existing
+  dark tokens, typography, panel borders, and visible summary focus rings.
+- Copy: Covers interval remainders, overnight elapsed time, clock shifts,
+  decimal hours, equal clock times, day offsets, daylight-saving limitations,
+  and average Gregorian month/year/decade conversions.
+- Existing JavaScript, calculation behavior, metadata, navigation, shared
+  tokens, storage behavior, and dark-mode enforcement are unchanged.
+- Documentation: Updated current capabilities, component inventory, UI
+  conventions, approved scope, and verification.
+
+Files Touched:
+
+- time-calculator.html
+- README.md
+- COMPONENTS.md
+- UI_RULES.md
+- ROADMAP.md
+- VERIFICATION.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- PASS: duration-utils, time-utils, site-audit, docs-audit, inline syntax,
+  guide placement/content assertions, and eleven example/FAQ assertions.
+- NOT RUN: Desktop/browser appearance, narrow-window wrapping, keyboard, and
+  screen-reader acceptance. Open each answer and confirm visible focus.
+- Existing calculation inputs remain session-only; no storage change.
+
+Risks & Edge Cases:
+
+- Clock-time examples assume 24-hour days without dates or time zones.
+  Approximate month/year conversions are explained rather than changed.
+- The guide adds page height below the calculator; owner visual review remains.
+- No server, commit, push, deployment, or measured search effect.
+
+---
+
+Date: 2026-12-03
 Short Title: Preview Subtle Homepage Clock Explanation
 Summary:
 

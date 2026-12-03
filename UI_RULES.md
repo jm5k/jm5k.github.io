@@ -25,8 +25,8 @@ existing text tokens, with a 780px maximum width and no panel background,
 border, extra links, or controls. Preserve the clock, card order/spacing, and
 existing header appearance; the owner requested a cautious local preview.
 
-Date Calculator keeps its usage guide below the calculator and before the
-footer. Use existing dark panel/color tokens, a flexible three-example grid,
+Date Calculator and Time Calculator keep their usage guides below the calculator
+and before the footer. Use existing dark panel/color tokens, a flexible three-example grid,
 semantic headings, and native details/summary answers with visible keyboard
 focus. The calculator remains the first primary interaction; explanations do
 not introduce navigation, tracking, or extra form controls.

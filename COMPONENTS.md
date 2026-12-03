@@ -584,7 +584,8 @@ The public suite maps its pages to the component patterns above as follows:
 - `timer.html`: Reorderable countdown rows with independent deadline checks,
   lifecycle catch-up, inline whole-duration validation, and paused reloads.
 - `stopwatch.html`: Existing reorderable line-based elapsed-time rows.
-- `time-calculator.html`: Four duration-calculation mode panels.
+- `time-calculator.html`: Four duration-calculation mode panels followed by a
+  static guide, three worked examples, and native expandable question/answer items.
 - `date-calculator.html`: Five exact-calendar mode panels, followed by a static
   usage guide, three worked examples, and native expandable question/answer items.
 - `time-zone-converter.html`: Dated From/To timezone form and result card.

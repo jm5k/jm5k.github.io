@@ -1,5 +1,23 @@
 # Linear Clock Lab Verification
 
+## Time Calculator guide: 2026-12-03
+
+- Added a static four-mode explanation, three worked examples, and three
+  native expandable answers below the existing calculator and before its
+  footer. Uses existing page tokens and matches the Date Calculator guide.
+  Calculation scripts, controls, metadata, and navigation are unchanged.
+- PASS: duration-utils, time-utils, site-audit (15 pages), docs-audit, inline
+  script syntax, and guide placement/three-example/three-answer assertions.
+- PASS: Eleven assertions against LCLDuration verify the documented interval
+  count/remainder/exact count (2.5 hours / 20 minutes = 7, 10 minutes, 7.5),
+  overnight duration (23:30-01:15 = 6300 seconds), 14:45 + 95 minutes =
+  16:20/same day, 1.5 hours = 90 minutes, equal clock times = 0, 23:30 +
+  2 hours = 01:30/next day, and 1 average Gregorian year = 365.2425 days.
+- NOT RUN: Browser visual, narrow-window, keyboard, and screen-reader
+  acceptance. Check that the calculator remains prominent, example columns
+  wrap without clipping, and answers expand with visible keyboard focus.
+- No server, commit, push, deployment, or measured search effect.
+
 ## Homepage explanation preview: 2026-12-03
 
 - Added one small heading and a single static paragraph below the twelve

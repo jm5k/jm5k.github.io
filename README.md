@@ -187,6 +187,11 @@ average Gregorian year of 365.2425 days and are marked approximate; they are not
 calendar arithmetic. Calculations stay in the browser and do not persist input
 data.
 
+A guide below Time Calculator explains all four modes with worked interval,
+overnight-duration, and clock-shift examples. Expandable answers clarify decimal
+hours, midnight/day offsets, daylight-saving limitations, and approximate
+month/year conversions.
+
 ---
 
 ## Date Calculator Overview

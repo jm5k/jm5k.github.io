@@ -243,6 +243,42 @@
 
     [hidden] { display: none !important; }
 
+    .time-guide {
+      margin-top: 26px;
+      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+    .time-guide h2 {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .time-guide h3 {
+      margin: 0 0 8px;
+      color: var(--fg);
+      font-size: 0.94rem;
+    }
+    .time-guide p { margin: 0 0 12px; color: var(--muted); }
+    .time-guide strong { color: var(--fg); }
+    .time-guide .guide-heading { margin-top: 22px; }
+    .time-examples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 18px;
+    }
+    .time-guide details { padding: 12px 0; border-top: 1px solid var(--line); }
+    .time-guide summary { color: var(--fg); cursor: pointer; }
+    .time-guide summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    .time-guide details p { margin: 10px 0 0; }
+
     footer {
       margin-top: 26px;
       color: var(--muted);
@@ -493,6 +529,73 @@
         <div id="error-convert" class="error" role="status" hidden></div>
       </section>
     </div>
+
+    <section class="time-guide" aria-labelledby="time-guide-title">
+      <h2 id="time-guide-title">How to use the time calculator</h2>
+      <p>Calculate elapsed time, split a duration into intervals, add or
+        subtract time from a clock reading, or convert between time units.
+        Choose a mode above and change its inputs to update the result.
+        Calculations run in your browser; inputs are not uploaded or saved.</p>
+      <p><strong>Intervals</strong> counts complete intervals and any remainder.
+        <strong>Between Times</strong> finds the forward duration between two
+        clock times. <strong>Add / Subtract</strong> shifts a starting time and
+        reports any change of day. <strong>Convert</strong> changes a duration
+        from one unit to another, from nanoseconds through decades.</p>
+
+      <h2 class="guide-heading">Time calculation examples</h2>
+      <div class="time-examples">
+        <article>
+          <h3>Split time into work blocks</h3>
+          <p>In <strong>Intervals</strong>, enter a duration of 2.5 hours and
+            an interval of 20 minutes. You get <strong>7 complete intervals</strong>
+            with <strong>10 minutes remaining</strong>. The exact interval
+            count is 7.5, including the partial block.</p>
+        </article>
+        <article>
+          <h3>Find elapsed time after midnight</h3>
+          <p>In <strong>Between Times</strong>, set Start to 23:30 (11:30 PM)
+            and End to 01:15 (1:15 AM). The result is
+            <strong>1 hour 45 minutes</strong>, or 105 minutes, with a
+            Crosses midnight path.</p>
+        </article>
+        <article>
+          <h3>Add minutes to a starting time</h3>
+          <p>In <strong>Add / Subtract</strong>, start at 14:45 (2:45 PM),
+            choose Add, and enter 95 minutes. The result is
+            <strong>4:20 PM on the same day</strong>. Choose Subtract
+            instead to count backward from the starting time.</p>
+        </article>
+      </div>
+
+      <h2 class="guide-heading">Common time calculation questions</h2>
+      <details>
+        <summary>How do decimal hours differ from hours and minutes?</summary>
+        <p>Duration fields use a number and a unit. Entering 1.5 hours means
+          1 hour 30 minutes, not 1 hour 50 minutes. To convert it, choose
+          Convert, enter 1.5 hours, and select minutes: the result is 90 minutes.
+          Clock-time fields use your browser's time picker, which may show
+          12-hour or 24-hour time.</p>
+      </details>
+      <details>
+        <summary>What happens when a calculation crosses midnight?</summary>
+        <p>Between Times treats an end time earlier than the start as the next
+          day. Equal times give a duration of 0, not 24 hours. Add / Subtract
+          reports a day offset when needed: 23:30 plus 2 hours is 1:30 AM
+          on the next day.</p>
+        <p>These are clock-time calculations without a date or time zone.
+          They assume a 24-hour day and do not account for daylight-saving
+          changes on a particular date.</p>
+      </details>
+      <details>
+        <summary>Are month and year conversions exact?</summary>
+        <p>Conversions from nanoseconds through weeks use fixed ratios.
+          Months, years, and decades use an average Gregorian year of
+          365.2425 days and are marked approximate. A converted month is
+          not the length of a particular calendar month. Use Date Calculator
+          for operations on actual calendar dates. Result notes also indicate
+          display rounding or limited input precision when applicable.</p>
+      </details>
+    </section>
 
     <footer>Minimal time, maximum clarity. | &copy; 2025&ndash;2026 jm5k</footer>
   </main>

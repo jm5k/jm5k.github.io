@@ -12,8 +12,14 @@ and descriptions. Updated all 15 public pages locally, including matching
 social previews. Search Console is already set up per the owner, who reports
 minimal traffic and mostly bots; no account data or traffic attribution was
 independently inspected. Search impact remains unmeasured until deployment
-and subsequent performance review. The Date Calculator content and homepage
-explanation follow-ups below are approved; other marketing work remains unapproved.
+and subsequent performance review. The Date Calculator, homepage explanation,
+and Time Calculator follow-ups below are approved; other marketing work remains unapproved.
+
+Time Calculator guide (2026-12-03): approved and implemented locally as a compact
+guide below the calculator, with three worked examples and expandable answers
+about decimal hours, midnight, and approximate calendar-unit conversions.
+Calculation logic and existing controls are unchanged. Owner visual acceptance
+and deployment are pending; search impact remains unmeasured.
 
 Homepage explanation preview (2026-12-03): the owner approved a cautious local
 preview while preserving the current appearance. Added one small heading and
