@@ -52,6 +52,10 @@ Each public tool page has one compact,
 accessible back-arrow control that returns to the hub. The suite shares a
 consistent dark design and privacy-first, browser-local behavior.
 
+A short explanation below the homepage tool cards describes the linear
+clock's moving time marker, elapsed/remaining figures, and use as a day-planning
+reference. The clock and twelve-card hub retain their existing layout.
+
 Dashboard treats tile titles as plain text and accepts relative page URLs or
 HTTP(S) URLs. Saved layouts and imports are validated before rendering; invalid
 imports leave the current layout intact. External sites may refuse embedding.

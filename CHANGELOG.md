@@ -1,6 +1,50 @@
 ## Unreleased
 
 Date: 2026-12-03
+Short Title: Preview Subtle Homepage Clock Explanation
+Summary:
+
+Added a small explanation below the homepage tool cards for owner review.
+One heading and one paragraph explain the linear clock, its readouts, and
+how it can serve as a reference for planning the day.
+
+LCL Technical Details:
+
+- HTML: Added a named home-explainer section after the twelve-card hub and
+  before the existing motto/footer. No extra links or controls.
+- CSS: Added local .home-explainer rules with a 780px maximum width, small
+  text, and existing --muted/--fg tokens. No background panel or border.
+- Existing header, clock/card layout rules, JavaScript, shared tokens,
+  navigation, metadata, accessibility controls, and dark-mode enforcement
+  remain unchanged. New text uses semantic heading/section labeling.
+- Documentation: Recorded the cautious local-preview scope and pending review.
+
+Files Touched:
+
+- index.html
+- README.md
+- UI_RULES.md
+- ROADMAP.md
+- VERIFICATION.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- PASS: time-utils, moon-utils, moon-calendar, site-audit, docs-audit,
+  inline syntax, and source placement/single-paragraph checks.
+- NOT RUN: Browser desktop appearance or narrow-window rendering. Owner should
+  check the section's size and spacing below the cards and before the motto.
+- No new input, storage, or keyboard interaction; existing controls retained.
+
+Risks & Edge Cases:
+
+- The explanation adds page height below the cards, moving only the following
+  motto/footer downward. Visual acceptance is pending.
+- No server, commit, push, deployment, or measured search effect.
+
+---
+
+Date: 2026-12-03
 Short Title: Explain Date Calculator With Examples
 Summary:
 

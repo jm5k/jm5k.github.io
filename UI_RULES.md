@@ -19,6 +19,12 @@ These rules are binding for all agents.
   fixed years that can become stale.
 - Metadata changes do not require adding visible titles to minimalist clocks.
 
+The homepage's explanation stays below the twelve tool cards and above the
+existing motto/footer. Keep it to a small heading and one short paragraph in
+existing text tokens, with a 780px maximum width and no panel background,
+border, extra links, or controls. Preserve the clock, card order/spacing, and
+existing header appearance; the owner requested a cautious local preview.
+
 Date Calculator keeps its usage guide below the calculator and before the
 footer. Use existing dark panel/color tokens, a flexible three-example grid,
 semantic headings, and native details/summary answers with visible keyboard

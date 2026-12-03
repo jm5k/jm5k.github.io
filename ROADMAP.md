@@ -12,8 +12,13 @@ and descriptions. Updated all 15 public pages locally, including matching
 social previews. Search Console is already set up per the owner, who reports
 minimal traffic and mostly bots; no account data or traffic attribution was
 independently inspected. Search impact remains unmeasured until deployment
-and subsequent performance review. The Date Calculator content follow-up below
-is approved; other marketing work remains unapproved.
+and subsequent performance review. The Date Calculator content and homepage
+explanation follow-ups below are approved; other marketing work remains unapproved.
+
+Homepage explanation preview (2026-12-03): the owner approved a cautious local
+preview while preserving the current appearance. Added one small heading and
+one paragraph below the existing tool cards, without a panel or extra controls.
+Owner visual review is pending; no commit, push, or deployment for this change.
 
 Date Calculator guide (2026-12-03): the owner approved a compact explanation,
 three worked examples, and common questions below the calculator. Implemented

@@ -1,5 +1,19 @@
 # Linear Clock Lab Verification
 
+## Homepage explanation preview: 2026-12-03
+
+- Added one small heading and a single static paragraph below the twelve
+  existing hub cards and before the motto/footer. Uses existing foreground/
+  muted tokens, a 780px maximum width, and no new panel, links, or controls.
+- PASS: time-utils, moon-utils, moon-calendar, site-audit (15 public pages),
+  docs-audit, inline script syntax, and source placement/content assertions.
+  Site audit retains the twelve-card hub contract. Clock scripts, existing
+  clock/card CSS, metadata, and navigation were not changed.
+- NOT RUN: Browser visual acceptance or narrow-window rendering. Owner should
+  open index.html locally and review the short section below the cards.
+  Interactive/visual acceptance remains with the owner; no server was started.
+- Local preview only: no commit, push, deployment, or search-impact measurement.
+
 ## Date Calculator guide: 2026-12-03
 
 - Added static usage guidance, three worked examples, and three native
