@@ -596,6 +596,13 @@ The public suite maps its pages to the component patterns above as follows:
   todo.js for date-only due-date validation and stable JSON backup round trips.
 - `about.html`: Concise feature status, support, and license sections.
 
+## Annual Almanac
+
+- index.html adds a calendar icon next to the moon in the date row.
+- almanac.html uses a month rail, native year and date controls, event disclosures,
+  local daylight estimates and a frost planner. The inline controller reads
+  LCLMoon after lcl-moon.js loads. Only the homepage links to the almanac.
+
 ## 11.7 Moon Phases Components
 
 - index.html: current-moon icon beside the Julian date, with a named link to

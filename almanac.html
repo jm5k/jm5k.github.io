@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="stylesheet" href="lcl.css" />
+<title>Annual Almanac | Seasons, Moon Dates and Holidays | Linear Clock Lab</title>
+<meta name="description" content="Browse a year of U.S. holidays, moon phases, equinoxes and meteor showers. Estimate local daylight and plan your garden around frost dates." />
+  <meta name="author" content="jm5k" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://linearclocklab.com/almanac.html" />
+  <meta property="og:type" content="website" />
+<meta property="og:title" content="Annual Almanac | Seasons, Moon Dates and Holidays | Linear Clock Lab" />
+<meta property="og:description" content="Browse a year of U.S. holidays, moon phases, equinoxes and meteor showers. Estimate local daylight and plan your garden around frost dates." />
+  <meta property="og:url" content="https://linearclocklab.com/almanac.html" />
+  <meta property="og:image" content="https://linearclocklab.com/profile.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Annual Almanac | Seasons, Moon Dates and Holidays | Linear Clock Lab" />
+<meta name="twitter:description" content="Browse a year of U.S. holidays, moon phases, equinoxes and meteor showers. Estimate local daylight and plan your garden around frost dates." />
+  <meta name="twitter:image" content="https://linearclocklab.com/profile.png" />
+  <link rel="icon" href="https://linearclocklab.com/profile.png" type="image/png" />
+  <link rel="apple-touch-icon" href="https://linearclocklab.com/profile.png" />
+  <style>
+    :root { --panel: #080b0e; --wash: #0b2428; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; font: 0.92rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    .wrap { width: min(1000px, 100%); margin: auto; }
+    header, form, .row, .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    header, .row { justify-content: space-between; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 1.55rem; }
+    h2, summary, strong, h1, time { color: var(--accent); }
+    h2 { font-size: 1rem; margin-bottom: 8px; }
+    p + p, form + p, p + form { margin-top: 8px; }
+    .hint, footer, label, small { color: var(--muted); font-size: 0.83rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 340px),1fr)); gap: 12px; margin: 12px 0; }
+    article, section, details { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--panel); }
+    section, .row, footer { margin-top: 20px; }
+    form { align-items: end; }
+    button, input, select { font: inherit; color: var(--fg); background: var(--rail); padding: 7px; border: 1px solid var(--rail-border); border-radius: 5px; min-height: 38px; max-width: 100%; }
+    label { max-width: 100%; }
+    label input, label select { display: block; font-size: 0.92rem; margin-top: 4px; }
+    input[type=number] { width: 8rem; }
+    #year { width: 6rem; }
+    button, summary { cursor: pointer; }
+    button { min-width: 38px; }
+    button:hover:enabled, select:hover, input:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #rail { display: flex; margin: 16px 0 10px; }
+    #rail button { flex: 1; min-width: 0; padding: 0; border-radius: 0; border: 0; border-left: 1px solid var(--rail-border); border-bottom: 3px solid var(--switch-track); }
+    #rail button:hover, #rail [aria-current] { color: var(--accent); background: var(--wash); border-bottom-color: var(--accent); }
+    progress { display: block; width: 100%; height: 8px; accent-color: var(--accent); margin-top: 8px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: grid; grid-template-columns: 7ch 1fr; gap: 8px; padding: 5px 0; }
+    li + li { border-top: 1px solid var(--border); }
+    #months { margin-top: 10px; }
+    details { margin-bottom: 6px; padding: 10px 14px; }
+    summary { padding: 4px 0; }
+    summary small { float: right; }
+    #months ul { margin-top: 6px; }
+    footer { text-align: center; }
+    @media (max-width: 620px) {
+      #rail { display: grid; grid-template-columns: repeat(6, 1fr); }
+      .tools { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="tools">
+        <nav aria-label="Return"><a href="/" class="lcl-back-link" aria-label="Back to Linear Clock Lab" title="Back to Linear Clock Lab">&larr;</a></nav>
+        <h1>Annual Almanac</h1>
+      </div>
+      <form id="years">
+        <button type="button" id="prev" aria-label="Previous year" title="Previous year">&larr;</button>
+        <input type="number" id="year" min="2007" max="2100" required aria-label="Year from 2007 to 2100" />
+        <button type="button" id="next" aria-label="Next year" title="Next year">&rarr;</button>
+        <button>Go</button>
+        <button type="button" id="current">This year</button>
+      </form>
+    </header>
+    <noscript>Enable JavaScript to calculate this almanac locally.</noscript>
+    <section>
+      <h2 id="heading" aria-live="polite">Year at a glance</h2>
+      <div id="rail" role="group" aria-label="Jump to month"></div>
+      <p id="progress"></p>
+      <progress id="meter" aria-label="Year elapsed"></progress>
+    </section>
+    <div class="grid">
+      <article><h2 id="focus"></h2><div id="daily"></div></article>
+      <article><h2 id="upcoming"></h2><ul id="events"></ul></article>
+      <article><h2>Calendar curiosities</h2><div id="facts"></div></article>
+      <article><h2 id="seasonTitle">Seasons</h2><ul id="seasons"></ul></article>
+    </div>
+    <div class="row">
+      <h2>Monthly calendar</h2>
+      <select id="filter" aria-label="Filter monthly events">
+        <option>All events</option><option value="Holidays">Holidays and observances</option><option>Moon</option>
+        <option>Sky</option><option>Seasons</option><option>Garden</option>
+      </select>
+    </div>
+    <p class="hint">U.S. dates and observances. Moon and season estimates use your device time zone. Global eclipse dates cover 2021-2030.</p>
+    <div id="months"></div>
+    <section>
+      <h2>Daylight</h2>
+      <p class="hint">Enter coordinates in decimal degrees. Use negative values for west or south. Times use <span id="zone"></span>. Choose coordinates in that time zone for local clock times.</p>
+      <form id="location">
+        <label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required placeholder="40.71" /></label>
+        <label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required placeholder="-74.01" /></label>
+        <label>Date<input type="date" id="date" required /></label>
+        <button>Calculate</button><button type="button" id="clearLocation">Clear</button>
+      </form>
+      <p id="sun" aria-live="polite"></p>
+      <p class="hint">Coordinates and garden settings stay in this browser when storage is available. Clear removes the corresponding settings.</p>
+    </section>
+    <section>
+      <h2>Garden planner</h2>
+      <p class="hint">For gardens with spring and fall in the same calendar year, use local frost averages or pick a station. Station estimates use the 36 F frost threshold from NWS Cleveland, 1991-2020. Check local conditions before planting.</p>
+      <form id="garden">
+        <label>Station<select id="station"><option value="">Custom dates</option></select></label>
+        <label>Last spring frost<input type="date" id="spring" required /></label>
+        <label>First fall frost<input type="date" id="fall" required /></label>
+        <button>Plan</button><button type="button" id="clearGarden">Clear</button>
+      </form>
+      <p id="plant" aria-live="polite"></p>
+    </section>
+    <details class="hint">
+      <summary>Sources, estimates and coverage</summary>
+      <p>Years 2007-2100 use modern U.S. daylight saving rules where observed. Workdays exclude weekends and observed nationwide federal holidays under OPM rules. Future laws may change. Zodiac animal refers to the lunar year beginning within the selected year.</p>
+      <p>Moon dates are approximate phase crossings and can shift a day. Names follow a common North American list. Blue means a second full moon in one calendar month. Supermoon here means estimated full moon distance under 360,000 km.</p>
+      <p>NASA GSFC eclipse catalogs cover 2021-2030 here, by date of greatest eclipse (dynamical time). Visibility varies. Meteor dates are typical peaks from the American Meteor Society. Solar estimates assume a level horizon and are less reliable near the poles.</p>
+      <p>Garden dates use a two-week buffer after last frost and University of Minnesota Extension seed-starting intervals. They are planning estimates, not weather forecasts.</p>
+    </details>
+    <footer>&copy; 2025&ndash;2026 jm5k</footer>
+  </main>
+  <script src="lcl-moon.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    // UTC midnight is a civil date key. Convert real instants to local dates only once.
+    const DAY = 86400000;
+    const months = "January February March April May June July August September October November December".split(" ");
+    const names = "Wolf Snow Worm Pink Flower Strawberry Buck Sturgeon Corn Hunter Beaver Cold".split(" ");
+    const stations = {
+      "Akron-Canton, OH": ["05-10", "10-08"], "Cleveland, OH": ["05-04", "10-14"],
+      "Erie, PA": ["05-06", "10-19"], "Mansfield, OH": ["05-12", "10-02"],
+      "Toledo, OH": ["05-08", "10-06"], "Youngstown, OH": ["05-18", "10-01"]
+    };
+    const localKey = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const iso = t => new Date(t).toISOString().slice(0, 10);
+    const month = t => new Date(t).getUTCMonth();
+    const weekday = t => new Date(t).getUTCDay();
+    const short = t => months[month(t)].slice(0, 3) + " " + new Date(t).getUTCDate();
+    const length = y => (Date.UTC(y + 1, 0) - Date.UTC(y, 0)) / DAY;
+    const rad = Math.PI / 180;
+    const sin = x => Math.sin(x * rad);
+    const cos = x => Math.cos(x * rad);
+
+    // Approximate solar coordinates, US Naval Observatory /faq/sun_approx.
+    function solar(t) {
+      const d = (t - Date.UTC(2000, 0, 1, 12)) / DAY;
+      const g = 357.529 + 0.98560028 * d;
+      const q = 280.459 + 0.98564736 * d;
+      const longitude = q + 1.915 * sin(g) + 0.020 * sin(2 * g);
+      const tilt = 23.439 - 0.00000036 * d;
+      const ra = Math.atan2(cos(tilt) * sin(longitude), cos(longitude)) / rad;
+      const equation = 4 * (q - ra - 360 * Math.round((q - ra) / 360));
+      return { longitude, equation, declination: Math.asin(sin(tilt) * sin(longitude)) / rad };
+    }
+
+    function daylight(t, lat, lon) {
+      const noon = t + (720 - 4 * lon) * 60000;
+      const { equation, declination } = solar(noon);
+      const angle = (cos(90.833) - sin(lat) * sin(declination)) / (cos(lat) * cos(declination));
+      const half = 4 * Math.acos(Math.max(-1, Math.min(1, angle))) / rad;
+      return { minutes: Math.round(2 * half), polar: Math.abs(angle) >= 1,
+        rise: noon - (equation + half) * 60000, set: noon - (equation - half) * 60000 };
+    }
+
+    // Leading lunar distance terms in km (Meeus, Astronomical Algorithms, table 47.A).
+    function distance(t) {
+      const d = (t - Date.UTC(2000, 0, 1, 12)) / DAY;
+      const m = 134.9634 + 13.064993 * d;
+      const e = 297.8502 + 12.190749 * d;
+      return 385000.56 - 20905 * cos(m) - 3699 * cos(2*e - m) - 2956 * cos(2*e) - 570 * cos(2*m);
+    }
+
+    // NASA GSFC SEdecade/SEdecade2021.html and LEdecade/LEdecade2021.html.
+    const eclipses = [
+      "0610A 1204T 0526t 1119p", "0430P 1025P 0516t 1108t",
+      "0420H 1014A 0505n 1028p", "0408T 1002A 0325n 0918p",
+      "0329P 0921P 0314t 0907t", "0217A 0812T 0303t 0828p",
+      "0206A 0802T 0220n 0718n 0817n", "0126A 0722T 0112p 0706p 1231t",
+      "0114P 0612P 0711P 1205P 0626t 1220t", "0601A 1125T 0615p 1209n"
+    ];
+    const types = { A: "Annular solar", T: "Total solar", P: "Partial solar", H: "Hybrid solar",
+      n: "Penumbral lunar", p: "Partial lunar", t: "Total lunar" };
+
+    function calendar(y, south, garden) {
+      const date = (m, d) => Date.UTC(y, m - 1, d);
+      const start = date(1, 1), end = date(13, 1);
+      const events = [], closed = new Set();
+      function add(t, label, group = "Holidays") {
+        if (t >= start && t < end) events.push({ t, label, group });
+      }
+      function holiday(t, label) {
+        add(t, label);
+        const observed = t + (weekday(t) === 6 ? -1 : weekday(t) === 0 ? 1 : 0) * DAY;
+        if (observed !== t) add(observed, label + " (observed)");
+        closed.add(observed);
+      }
+      function nth(m, n, day = 1) {
+        const first = date(m, 1);
+        return first + ((day + 7 - weekday(first)) % 7 + (n - 1) * 7) * DAY;
+      }
+      holiday(start, "New Year's Day");
+      holiday(end, "New Year's Day");
+      holiday(nth(1, 3), "Martin Luther King Jr. Day");
+      holiday(nth(2, 3), "Washington's Birthday");
+      holiday(date(5, 31) - (weekday(date(5, 31)) + 6) % 7 * DAY, "Memorial Day");
+      if (y >= 2021) holiday(date(6, 19), "Juneteenth");
+      holiday(date(7, 4), "Independence Day");
+      holiday(nth(9, 1), "Labor Day");
+      holiday(nth(10, 2), "Columbus Day");
+      holiday(date(11, 11), "Veterans Day");
+      holiday(nth(11, 4, 4), "Thanksgiving");
+      holiday(date(12, 25), "Christmas Day");
+      add(date(2, 14), "Valentine's Day");
+      add(nth(3, 2, 0), "U.S. daylight saving begins");
+      add(nth(5, 2, 0), "Mother's Day");
+      add(nth(6, 3, 0), "Father's Day");
+      add(date(10, 31), "Halloween");
+      add(nth(11, 1, 0), "U.S. daylight saving ends");
+      add(date(12, 31), "New Year's Eve");
+
+      const seasons = south ? ["Autumn", "Winter", "Spring", "Summer"] : ["Spring", "Summer", "Autumn", "Winter"];
+      seasons.forEach((name, i) => {
+        const m = 3 * (i + 1);
+        add(date(m, 1), "Meteorological " + name.toLowerCase(), "Seasons");
+        let t = date(m, 21);
+        for (let j = 0; j < 4; j++) {
+          const delta = solar(t).longitude - 90 * i;
+          t -= (delta - 360 * Math.round(delta / 360)) * DAY;
+        }
+        add(localKey(new Date(t)), name + (i % 2 ? " solstice" : " equinox"), "Seasons");
+      });
+      for (const code of eclipses[y - 2021]?.split(" ") || []) {
+        add(date(+code.slice(0, 2), +code.slice(2, 4)), types[code[4]] + " eclipse", "Sky");
+      }
+      for (const [m, d, label] of [[1,3,"Quadrantids"], [4,22,"Lyrids"], [5,6,"Eta Aquariids"],
+        [8,12,"Perseids"], [10,21,"Orionids"], [11,17,"Leonids"], [12,14,"Geminids"]]) {
+        add(date(m, d), label + " meteor shower (typical peak)", "Sky");
+      }
+      // Bracket half-cycle changes, then refine before mapping to a civil day.
+      const half = t => LCLMoon.phaseAt(t).cycle >= 0.5;
+      let previous = half(start - DAY), lastFull = -1, workdays = 0;
+      for (let t = start; t <= end + DAY; t += DAY) {
+        if (t < end && weekday(t) % 6 && !closed.has(t)) workdays++;
+        const full = half(t);
+        if (previous === full) continue;
+        let lo = t - DAY, hi = t;
+        for (let j = 0; j < 12; j++) {
+          const mid = (lo + hi) / 2;
+          if (half(mid) === full) hi = mid;
+          else lo = mid;
+        }
+        previous = full;
+        const key = localKey(new Date(hi));
+        if (key < start || key >= end) continue;
+        const m = month(key);
+        let label = "New moon";
+        if (full) {
+          label = (lastFull === m ? "Blue" : names[m]) + " Moon (full)";
+          if (distance(hi) < 360000) label += " / supermoon";
+          lastFull = m;
+        }
+        add(key, label, "Moon");
+      }
+      if (garden) {
+        const [spring, fall] = garden;
+        add(spring, "Average last spring frost", "Garden");
+        add(fall, "Average first fall frost", "Garden");
+        for (const [offset, label] of [[-42, "Start peppers indoors"], [-28, "Start tomatoes indoors"],
+          [14, "Check warmth for transplanting"]]) {
+          if (spring + 14 * DAY < fall) add(spring + offset * DAY, label, "Garden");
+        }
+      }
+      return { events: events.sort((a, b) => a.t - b.t), workdays };
+    }
+    function roman(y) {
+      let result = "";
+      for (const [n, symbol] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],
+        [50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]) {
+        while (y >= n) { result += symbol; y -= n; }
+      }
+      return result;
+    }
+
+    const $ = id => document.getElementById(id);
+    function put(parent, tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    function list(parent, rows) {
+      parent.replaceChildren();
+      for (const { t, label } of rows) {
+        const li = put(parent, "li", "");
+        put(li, "time", short(t)).dateTime = iso(t);
+        put(li, "span", label);
+      }
+    }
+    function preference(name, value) {
+      const key = "lcl-almanac-" + name;
+      try {
+        if (value === undefined) return JSON.parse(localStorage.getItem(key));
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(value));
+      } catch { /* Continue in memory when storage is unavailable. */ }
+      return null;
+    }
+
+    const validYear = y => Number.isInteger(y) && y >= 2007 && y <= 2100;
+    const requested = Number(new URLSearchParams(location.search).get("year"));
+    let today = localKey(new Date());
+    let year = validYear(requested) ? requested : new Date().getFullYear();
+    let coordinates = preference("location");
+    if (!Array.isArray(coordinates) || coordinates.length !== 2 ||
+        !coordinates.every((v, i) => Number.isFinite(v) && Math.abs(v) <= (i ? 180 : 90))) coordinates = null;
+    let frost = preference("garden");
+    if (!Array.isArray(frost) || frost.length !== 3 ||
+        !frost.slice(0, 2).every(v => typeof v === "string" && /^\d\d-\d\d$/.test(v))) frost = null;
+    let events = [], anchor;
+
+    function renderMonths() {
+      const group = $("filter").value;
+      $("months").replaceChildren();
+      months.forEach((name, m) => {
+        const rows = events.filter(e => month(e.t) === m && (group === "All events" || e.group === group));
+        const details = put($("months"), "details", "");
+        details.open = month(anchor) === m;
+        const summary = put(details, "summary", name);
+        put(summary, "small", rows.length + (rows.length === 1 ? " event" : " events"));
+        if (rows.length) list(put(details, "ul", ""), rows);
+        else put(details, "p", group === "Garden" ? "No entries. Set frost dates in the garden planner." : "No matching events.");
+      });
+    }
+
+    function render() {
+      const start = Date.UTC(year, 0), days = length(year);
+      const current = year === new Date(today).getUTCFullYear();
+      anchor = current ? today : start;
+      $("year").value = year;
+      $("prev").disabled = year === 2007;
+      $("next").disabled = year === 2100;
+      $("heading").textContent = year + " / " + roman(year) + " / " + (days === 366 ? "Leap year" : "Common year");
+      const elapsed = Math.max(0, Math.min(days, (today - start) / DAY));
+      const left = current ? days - elapsed - 1 : days - elapsed;
+      $("meter").max = days;
+      $("meter").value = elapsed;
+      $("progress").textContent = days + " days / " + (100 * elapsed / days).toFixed(1) +
+        "% complete at midnight / " + left + " days left (" + Math.floor(left / 7) + "w " + left % 7 + "d)";
+      Array.from($("rail").children).forEach((btn, m) => {
+        if (current && m === month(today)) btn.setAttribute("aria-current", "date");
+        else btn.removeAttribute("aria-current");
+      });
+      const south = coordinates && coordinates[0] < 0;
+      const data = calendar(year, south, gardenDates());
+      events = data.events;
+      $("seasonTitle").textContent = (south ? "Southern" : "Northern") + " seasons";
+      list($("seasons"), events.filter(e => e.group === "Seasons" && !e.label.startsWith("Meteorological")));
+      const upcoming = events.filter(e => e.t > anchor);
+      const astronomical = e => e.group === "Seasons" && !e.label.startsWith("Meteorological");
+      if (current && year < 2100 && (upcoming.length < 4 || !upcoming.some(astronomical))) {
+        upcoming.push(...calendar(year + 1, south, null).events);
+      }
+      const next = upcoming.find(astronomical);
+      $("focus").textContent = (current ? "Today" : "Year opens") + " / " + short(anchor);
+      const daily = $("daily");
+      daily.replaceChildren();
+      const date = new Date(anchor);
+      const phase = LCLMoon.phaseAt(current ? Date.now() : new Date(year, 0, 1, 12).getTime());
+      put(daily, "p", date.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) +
+        " / Julian " + year + "-" + String((anchor - start) / DAY + 1).padStart(3, "0"));
+      put(daily, "p", phase.name + " / " + Math.round(phase.illumination * 100) + "% illuminated");
+      for (const e of events.filter(e => e.t === anchor)) put(daily, "p", e.label);
+      if (next) put(daily, "p", next.label + " in " + (next.t - anchor) / DAY + " days");
+      $("upcoming").textContent = current ? "Up next" : "First events";
+      list($("events"), upcoming.slice(0, 4));
+      if (!upcoming.length) put($("events"), "li", "Year complete");
+      const facts = $("facts");
+      facts.replaceChildren();
+      const animal = "Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooster Dog Pig".split(" ")[(year - 4) % 12];
+      const weeks = weekday(start) === 4 || (weekday(start) === 3 && days === 366) ? 53 : 52;
+      put(facts, "p", weeks + " ISO weeks / " + data.workdays + " U.S. workdays");
+      const matching = test => months.filter((_, m) => test(m)).map(s => s.slice(0, 3)).join(", ") || "None";
+      put(facts, "p", "Friday the 13th / " + matching(m => weekday(Date.UTC(year, m, 13)) === 5));
+      put(facts, "p", "Five full weekends / " + matching(m => {
+        const first = Date.UTC(year, m);
+        return month(first + (6 - weekday(first) + 29) * DAY) === m;
+      }));
+      let repeat = year + 1;
+      while (length(repeat) !== days || weekday(Date.UTC(repeat, 0)) !== weekday(start)) repeat++;
+      put(facts, "p", "Calendar repeats in " + repeat);
+      put(facts, "p", "Chinese zodiac / Year of the " + animal);
+      renderMonths();
+      showSun();
+    }
+
+    const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+    $("zone").textContent = clock.resolvedOptions().timeZone;
+    // Some WebKit builds expose date fields as text with no numeric value.
+    function checkDate(input) {
+      const t = Date.parse(input.value);
+      const valid = Number.isFinite(t) && iso(t) === input.value &&
+        input.value >= input.min && input.value <= input.max;
+      input.setCustomValidity(valid ? "" : "Enter a valid date in " + year + " (YYYY-MM-DD).");
+      return input.reportValidity();
+    }
+    function showSun() {
+      const t = Date.parse($("date").value);
+      $("sun").textContent = "";
+      if (!coordinates || !Number.isFinite(t) || !$("date").validity.valid) return;
+      const duration = n => Math.floor(n / 60) + "h " + n % 60 + "m";
+      const time = instant => {
+        const d = new Date(instant + 30000);
+        return clock.format(d) + (localKey(d) === t ? "" : " (" + short(localKey(d)) + ")");
+      };
+      const sun = daylight(t, ...coordinates);
+      const times = sun.polar ? (sun.minutes ? "Polar day" : "Polar night") :
+        "Sunrise " + time(sun.rise) + " / Sunset " + time(sun.set);
+      let longest = -1, shortest = 1441, high, low;
+      for (let day = Date.UTC(year, 0); day < Date.UTC(year + 1, 0); day += DAY) {
+        const s = daylight(day, ...coordinates);
+        const minutes = (s.set - s.rise) / 60000;
+        if (minutes > longest) { longest = minutes; high = day; }
+        if (minutes < shortest) { shortest = minutes; low = day; }
+      }
+      $("sun").textContent = times + " / " + duration(sun.minutes) + " daylight. Longest " +
+        short(high) + " (" + duration(Math.round(longest)) + "), shortest " + short(low) +
+        " (" + duration(Math.round(shortest)) + "). Ties show the first date.";
+    }
+
+    function gardenDates() {
+      $("plant").textContent = "";
+      if (!frost) return null;
+      const [spring, fall] = frost.slice(0, 2).map(md => Date.parse(year + "-" + md));
+      if (!(spring < fall) || iso(spring).slice(5) !== frost[0] || iso(fall).slice(5) !== frost[1]) {
+        $("plant").textContent = "Choose two valid frost dates for this year, spring before fall.";
+        return null;
+      }
+      const gap = (fall - spring) / DAY - 1;
+      const window = (a, b) => [a, b].map(offset => {
+        const t = spring + offset * DAY;
+        return short(t) + (t < Date.UTC(year, 0) ? " " + (year - 1) : "");
+      }).join(" to ");
+      $("plant").textContent = gap + " full days between frosts. " + (gap < 14 ?
+        "Too short for the two-week transplant buffer." :
+        "Start peppers indoors around " + short(spring - 42 * DAY) + " and tomatoes " + window(-28, -21) +
+        ". Check for warm soil and nights before transplanting from " + short(spring + 14 * DAY) + ".");
+      return [spring, fall];
+    }
+
+    function setDates() {
+      for (const id of ["date", "spring", "fall"]) {
+        $(id).setCustomValidity("");
+        $(id).min = year + "-01-01";
+        $(id).max = year + "-12-31";
+      }
+      $("date").value = year === new Date(today).getUTCFullYear() ? iso(today) : $("date").min;
+      $("spring").value = frost ? year + "-" + frost[0] : "";
+      $("fall").value = frost ? year + "-" + frost[1] : "";
+      $("station").value = frost?.[2] || "";
+      $("fall").setCustomValidity("");
+    }
+    function changeYear(y) {
+      if (!validYear(y)) return;
+      year = y;
+      const url = new URL(location.href);
+      url.searchParams.set("year", y);
+      try { history.replaceState(null, "", url); } catch { /* Local file preview. */ }
+      setDates();
+      render();
+    }
+    $("years").onsubmit = e => { e.preventDefault(); changeYear($("year").valueAsNumber); };
+    $("prev").onclick = () => changeYear(year - 1);
+    $("next").onclick = () => changeYear(year + 1);
+    $("current").onclick = () => changeYear(new Date().getFullYear());
+    $("filter").onchange = renderMonths;
+    months.forEach((name, m) => {
+      const button = put($("rail"), "button", name.slice(0, 3));
+      button.setAttribute("aria-label", "Open " + name);
+      button.onclick = () => {
+        const panel = $("months").children[m];
+        panel.open = true;
+        panel.querySelector("summary").focus();
+        panel.scrollIntoView({ block: "start" });
+      };
+    });
+    if (coordinates) [$("lat").value, $("lon").value] = coordinates;
+    $("location").onsubmit = e => {
+      e.preventDefault();
+      if (!checkDate($("date"))) return;
+      coordinates = [$("lat").valueAsNumber, $("lon").valueAsNumber];
+      preference("location", coordinates);
+      render();
+    };
+    $("location").oninput = () => { $("date").setCustomValidity(""); $("sun").textContent = ""; };
+    $("clearLocation").onclick = () => {
+      coordinates = null;
+      $("lat").value = $("lon").value = "";
+      $("date").setCustomValidity("");
+      preference("location", null);
+      render();
+    };
+    for (const name of Object.keys(stations)) put($("station"), "option", name);
+    $("station").onchange = () => {
+      $("spring").setCustomValidity("");
+      const dates = stations[$("station").value];
+      if (dates) {
+        $("spring").value = year + "-" + dates[0];
+        $("fall").value = year + "-" + dates[1];
+      }
+      $("fall").setCustomValidity("");
+      $("plant").textContent = "";
+    };
+    $("garden").oninput = e => {
+      $("spring").setCustomValidity("");
+      if (e.target !== $("station")) $("station").value = "";
+      $("fall").setCustomValidity("");
+      $("plant").textContent = "";
+    };
+    $("garden").onsubmit = e => {
+      e.preventDefault();
+      if (!checkDate($("spring")) || !checkDate($("fall"))) return;
+      if ($("fall").value <= $("spring").value) {
+        $("fall").setCustomValidity("Fall frost must follow spring frost.");
+        $("fall").reportValidity();
+        return;
+      }
+      frost = [$("spring").value.slice(5), $("fall").value.slice(5), $("station").value];
+      preference("garden", frost);
+      render();
+    };
+    $("clearGarden").onclick = () => {
+      frost = null;
+      $("garden").reset();
+      $("spring").setCustomValidity("");
+      $("fall").setCustomValidity("");
+      preference("garden", null);
+      render();
+    };
+    setDates();
+    render();
+    setInterval(() => {
+      const now = localKey(new Date());
+      if (today === now) return;
+      const follow = year === new Date(today).getUTCFullYear();
+      today = now;
+      if (follow) changeYear(new Date().getFullYear());
+      else render();
+    }, 60000);
+  })();
+  </script>
+</body>
+</html>

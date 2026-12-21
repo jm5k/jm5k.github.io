@@ -42,6 +42,7 @@ or runtime network API.
 - **Time Calculator** — intervals, elapsed durations, time shifts, and unit conversions
 - **Date Calculator** — exact calendar shifts, date differences, weekdays, and patterns
 - **Time Zone Converter** — dated conversions across IANA zones and daylight-saving changes
+- **Annual Almanac** - year facts, U.S. holidays, sky events, daylight and garden planning from the Home calendar icon
 - **Moon Phases** — daily lunar calendar, reached through the Home or Minimal Clock moon icon, or the About card
 - **Dashboard** — configurable tile workspace
 - **To Do Lists** — local planners and prioritized task boards
@@ -278,6 +279,7 @@ also shows the ordinal Julian YYYY-DDD date.
 - `about.html` — Suite overview and license
 - `lcl.css` — Shared design tokens and reusable UI foundations
 - `lcl-time.js` — Pure shared clock-formatting utilities
+- `almanac.html` - Annual Almanac for 2007-2100. Share a year with `?year=2027`. Coordinates and frost preferences stay in localStorage under `lcl-almanac-location` and `lcl-almanac-garden`. Eclipse coverage spans 2021-2030.
 - `moon-phases.html` — Yearly lunar calendar, accessed by homepage icon and About card
 - `lcl-moon.js` — Pure lunar phase estimates and shared SVG-path geometry
 - `lcl-duration.js` — BigInt-backed duration units, calculation, precision metadata, and formatting utilities
@@ -329,6 +331,7 @@ Run the dependency-free Node checks directly:
 node tests/time-utils.test.js
 node tests/moon-utils.test.js
 node tests/moon-calendar.test.js
+node tests/almanac.test.js
 node tests/dashboard-safety.test.js
 node tests/todo-dates.test.js
 node tests/timer-focus.test.js

@@ -1,5 +1,53 @@
 ## Unreleased
 
+Date: 2026-12-21
+Short Title: Add Annual Almanac and Garden Planner
+Summary:
+
+Added the Annual Almanac in three phases covering calendar events, local
+daylight and frost-based garden planning. The Home date row opens the new
+page without changing the twelve tool cards.
+
+LCL Technical Details:
+
+- index.html adds a named calendar icon with existing focus styling. The new
+  page has a single home arrow, canonical metadata and a sitemap entry.
+- almanac.html uses local --panel and --wash tokens, dark shared colors,
+  flexible cards, a month rail, keyboard controls and live result regions.
+- Inline calendar, daylight and gardenDates functions compute annual data
+  locally with LCLMoon, station normals and a 2021-2030 eclipse table.
+  Optional coordinates and garden settings use separate localStorage keys.
+- Updated the page inventory and added annual regression checks.
+
+Files Touched:
+
+- almanac.html (markup, styles and controller)
+- index.html (markup and styles)
+- sitemap.xml
+- README.md
+- COMPONENTS.md
+- tests/almanac.test.js
+- CHANGELOG.md
+
+Testing Notes:
+
+- All 15 Node suites passed, including every supported year from 2007 to 2100.
+- Headless Chromium, Firefox and WebKit passed Home navigation, query year,
+  leap year, month focus, filter, station, hemisphere, solar and clear checks
+  at 1280 and 390 pixels. Chromium also passed reload and year boundary checks.
+- Manual follow-up: verify native date pickers in Chrome, Edge and Safari,
+  keyboard traversal and screen reader announcements.
+
+Risks & Edge Cases:
+
+- Moon and solar estimates can shift near midnight or polar boundaries.
+  Times use the device zone. U.S. holiday assumptions may change.
+  Garden dates require spring before fall and do not predict weather.
+
+---
+
+## Unreleased
+
 Date: 2026-12-03
 Short Title: Explain Time Calculator With Examples
 Summary:
