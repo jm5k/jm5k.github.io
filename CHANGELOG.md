@@ -1,6 +1,40 @@
 ## Unreleased
 
 Date: 2026-12-21
+Short Title: Move Daylight Above Monthly Calendar
+Summary:
+
+Moved Daylight directly below the Almanac overview cards so visitors can
+find location and sunrise controls before the monthly calendar.
+
+LCL Technical Details:
+
+- Reordered existing HTML sections. Keyboard and reading order follow the
+  new placement. Styles, tokens, scripts, settings, navigation, metadata,
+  responsive rules and dark theme are unchanged.
+
+Files Touched:
+
+- almanac.html
+- CHANGELOG.md
+
+Testing Notes:
+
+- Chromium, Firefox and WebKit passed desktop checks for section order,
+  simulated location requests, saved coordinates, clearing and month focus.
+- Almanac, site, lunar utility, moon calendar, time and docs checks passed.
+- Manual follow-up in Chrome, Edge and Safari: tab through Daylight to the
+  calendar filter and check screen reader heading order.
+
+Risks & Edge Cases:
+
+- The month rail now jumps past Daylight when opening a month.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
 Short Title: Expand Almanac Astronomy and Location Options
 Summary:
 
