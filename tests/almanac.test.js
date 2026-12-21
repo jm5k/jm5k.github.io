@@ -4,8 +4,8 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const html = fs.readFileSync(path.join(__dirname, "../almanac.html"), "utf8");
 const source = html.split("<script>")[1].split("    const $ =")[0];
-const { calendar, daylight, iso } = vm.runInNewContext(
-    source + "return { calendar, daylight, iso }; })();",
+const { calendar, daylight, iso, cities, daylightClock } = vm.runInNewContext(
+    source + "return { calendar, daylight, iso, cities, daylightClock }; })();",
     { LCLMoon: require("../lcl-moon.js") }
 );
 
@@ -50,6 +50,23 @@ assert.ok(has(b.events, "2028-03-01", "Meteorological autumn"));
 assert.ok(has(b.events, "2028-04-06", "Start tomatoes indoors"));
 assert.ok(!calendar(2020).events.some(e => e.label.includes("Juneteenth")));
 const june = Date.UTC(2026, 5, 21);
+assert.ok(cities.size >= 12);
+for (const [name, [lat, lon, zone]] of cities) {
+    const format = daylightClock(zone);
+    const sun = daylight(june, lat, lon);
+    assert.match(format(sun.rise, june), /AM$/, name);
+    assert.match(format(sun.set, june), /PM$/, name);
+}
+const winter = Date.UTC(2026, 0, 1);
+for (const [name, jan, jun] of [
+    ["New York", "7:00 AM", "8:00 AM"], ["Los Angeles", "4:00 AM", "5:00 AM"],
+    ["Paris", "1:00 PM", "2:00 PM"], ["Tokyo", "9:00 PM", "9:00 PM"]
+]) {
+    const format = daylightClock(cities.get(name)[2]);
+    assert.equal(format(winter + 43200000, winter), jan);
+    assert.equal(format(june + 43200000, june), jun);
+}
+assert.equal(daylightClock("Asia/Tokyo")(june + 20 * 3600000, june), "5:00 AM (Jun 22)");
 const ny = daylight(june, 40.71, -74.01);
 const edges = [-18, -12, -6, -4, -0.833, 6].map(angle => daylight(june, 40.71, -74.01, angle));
 for (let i = 1; i < edges.length; i++) {

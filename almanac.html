@@ -43,6 +43,29 @@
     label { max-width: 100%; }
     label input, label select { display: block; font-size: 0.92rem; margin-top: 4px; }
     input[type=number] { width: 8rem; }
+    .daylight { container-type: inline-size; }
+    .daylight h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+    #zone { font-weight: normal; overflow-wrap: anywhere; }
+    #location { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.5fr auto; gap: 8px; }
+    #location label { min-width: 0; }
+    #location input, #location select { width: 100%; min-width: 0; height: 38px; }
+    #location .tools { gap: 6px; flex-wrap: nowrap; }
+    #location button { display: grid; place-items: center; width: 38px; height: 38px; }
+    #location button:hover:enabled, #location button:focus-visible { color: var(--accent); }
+    #location svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #privacy, #sun:not(:empty) { margin-top: 10px; }
+    #geoStatus:empty, #sun:empty { margin: 0; }
+    #sun .tools { gap: 4px 20px; }
+    #sun .hint { margin-top: 4px; }
+    #twilight { margin: 12px 0 0; }
+    @container (max-width: 44rem) {
+      #location { grid-template-columns: 1.5fr 1fr 1fr; }
+      #location .tools { grid-column: span 2; }
+    }
+    @container (max-width: 27rem) {
+      #location { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #location label:first-child, #location label:last-of-type { grid-column: span 2; }
+    }
     #year { width: 6rem; }
     button, summary { cursor: pointer; }
     button { min-width: 38px; }
@@ -96,25 +119,41 @@
       <article><h2>Calendar curiosities</h2><div id="facts"></div></article>
       <article><h2 id="seasonTitle">Seasons</h2><ul id="seasons"></ul></article>
     </div>
-    <section>
-      <h2>Daylight</h2>
-      <p class="hint">Enter coordinates in decimal degrees. Use negative values for west or south. Times use <span id="zone"></span>. Choose coordinates in that time zone for local clock times.</p>
+    <section class="daylight">
+      <h2>Daylight <small id="zone" title="Time zone for daylight estimates"></small></h2>
       <form id="location">
-        <label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required placeholder="40.71" /></label>
-        <label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required placeholder="-74.01" /></label>
+        <label>City<select id="city"><option value="" hidden aria-label="No city selected"></option></select></label>
+        <label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required title="Decimal degrees, negative for south" /></label>
+        <label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required title="Decimal degrees, negative for west" /></label>
         <label>Date<input type="date" id="date" required /></label>
-        <button>Calculate</button>
-        <button type="button" id="locate" aria-describedby="privacy">Use my location</button><button type="button" id="clearLocation">Clear</button>
+        <div class="tools">
+          <button type="submit" aria-label="Calculate daylight" title="Calculate daylight">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <path d="M8 6h8v3H8zM8 13h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1" />
+            </svg>
+          </button>
+          <button type="button" id="locate" aria-describedby="privacy" aria-label="Use my location" title="Use my location">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" />
+              <path d="M12 1v4m0 14v4M1 12h4m14 0h4" />
+            </svg>
+          </button>
+          <button type="button" id="clearLocation" aria-label="Forget location" title="Forget location">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M2 2l20 20M8 3a7.5 7.5 0 0 1 11.5 6.5c0 1.6-.6 3.2-1.5 4.7M5.2 6.2A8 8 0 0 0 4.5 10c0 4.4 7.5 12 7.5 12l3.5-4M14.5 10a2.5 2.5 0 0 0-2.5-2.5" />
+            </svg>
+          </button>
+        </div>
       </form>
-      <p id="privacy" class="hint">Use my location requests one browser reading and saves coordinates rounded to two decimals on this device.</p>
+      <p id="privacy" class="hint">City presets need no permission. A VPN may show its gateway's location.</p>
       <p id="geoStatus" role="status"></p>
-      <p id="sun" aria-live="polite"></p>
+      <div id="sun" aria-live="polite"></div>
       <details id="twilight" hidden>
         <summary>Twilight and golden hour</summary>
         <div id="lightTimes"></div>
         <p class="hint">Dawn and dusk use sun angles of -6, -12 and -18 degrees. Golden hour uses -4 to +6 degrees. Some angles are never crossed at high latitudes.</p>
       </details>
-      <p class="hint">Coordinates and garden settings stay in this browser when storage is available. Clear removes the corresponding settings.</p>
     </section>
     <div class="row">
       <h2>Monthly calendar</h2>
@@ -141,6 +180,7 @@
       <p>Years 2007-2100 use modern U.S. daylight saving rules where observed. Workdays exclude weekends and observed nationwide federal holidays under OPM rules. Future laws may change. Zodiac animal refers to the lunar year beginning within the selected year.</p>
       <p>Moon dates are approximate phase crossings and can shift a day. Names follow a common North American list. Blue means a second full moon in one calendar month. Supermoon here means estimated full moon distance under 360,000 km.</p>
       <p>Eclipse predictions by Fred Espenak, NASA GSFC, cover 2007-2100 here, by date of greatest eclipse (dynamical time). Visibility varies. Meteor dates are typical peaks from the American Meteor Society. Solar estimates assume a level horizon and are less reliable near the poles.</p>
+      <p>City presets use city time. Custom coordinates use device time. Use my location takes one reading rounded to two decimals. This browser stores your city, coordinates and garden settings when available. Forget location removes only the city and coordinates. Tied daylight extremes show the first date.</p>
       <p>Garden dates use a two-week buffer after last frost and University of Minnesota Extension seed-starting intervals. They are planning estimates, not weather forecasts.</p>
     </details>
     <footer>&copy; 2025&ndash;2026 jm5k</footer>
@@ -398,6 +438,35 @@
       return result;
     }
 
+    // Approximate city centers and IANA zones. No geocoding or permission needed.
+    const cities = new Map([
+      ["Cape Town", [-33.92, 18.42, "Africa/Johannesburg"]],
+      ["Chicago", [41.88, -87.63, "America/Chicago"]],
+      ["Denver", [39.74, -104.99, "America/Denver"]],
+      ["Dubai", [25.20, 55.27, "Asia/Dubai"]],
+      ["London", [51.51, -0.13, "Europe/London"]],
+      ["Los Angeles", [34.05, -118.24, "America/Los_Angeles"]],
+      ["Mexico City", [19.43, -99.13, "America/Mexico_City"]],
+      ["Mumbai", [19.08, 72.88, "Asia/Kolkata"]],
+      ["New York", [40.71, -74.01, "America/New_York"]],
+      ["Paris", [48.86, 2.35, "Europe/Paris"]],
+      ["Sao Paulo", [-23.55, -46.63, "America/Sao_Paulo"]],
+      ["Singapore", [1.29, 103.85, "Asia/Singapore"]],
+      ["Sydney", [-33.87, 151.21, "Australia/Sydney"]],
+      ["Tokyo", [35.68, 139.69, "Asia/Tokyo"]]
+    ]);
+
+    function daylightClock(timeZone) {
+      const clock = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" });
+      const date = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" });
+      return (instant, t) => {
+        const d = new Date(instant + 30000);
+        const parts = Object.fromEntries(date.formatToParts(d).map(p => [p.type, p.value]));
+        const key = Date.UTC(+parts.year, +parts.month - 1, +parts.day);
+        return clock.format(d) + (key === t ? "" : " (" + short(key) + ")");
+      };
+    }
+
     const $ = id => document.getElementById(id);
     function put(parent, tag, text) {
       const node = document.createElement(tag);
@@ -510,8 +579,14 @@
       showSun();
     }
 
-    const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
-    $("zone").textContent = clock.resolvedOptions().timeZone;
+    const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    function clearDaylightResults() {
+      $("zone").textContent = "";
+      $("zone").hidden = true;
+      $("sun").textContent = "";
+      $("twilight").hidden = true;
+      $("lightTimes").replaceChildren();
+    }
     // Some WebKit builds expose date fields as text with no numeric value.
     function checkDate(input) {
       const t = Date.parse(input.value);
@@ -522,16 +597,16 @@
     }
     function showSun() {
       const t = Date.parse($("date").value);
-      $("sun").textContent = "";
-      $("twilight").hidden = true;
-      if (!coordinates || !Number.isFinite(t) || !$("date").validity.valid) return;
+      clearDaylightResults();
+      if (!coordinates || !Number.isFinite(t) || !$("date").validity.valid ||
+          coordinates[0] !== $("lat").valueAsNumber || coordinates[1] !== $("lon").valueAsNumber) return;
       const duration = n => Math.floor(n / 60) + "h " + n % 60 + "m";
-      const time = instant => {
-        const d = new Date(instant + 30000);
-        return clock.format(d) + (localKey(d) === t ? "" : " (" + short(localKey(d)) + ")");
-      };
+      const cityZone = cities.get($("city").value)?.[2];
+      $("zone").textContent = cityZone || "Device time";
+      $("zone").hidden = false;
+      const format = daylightClock(cityZone || deviceZone);
+      const time = instant => format(instant, t);
       const light = $("lightTimes");
-      light.replaceChildren();
       for (const [name, angle] of [["Civil", -6], ["Nautical", -12], ["Astronomical", -18]]) {
         const edge = daylight(t, ...coordinates, angle);
         put(light, "p", name + (edge.polar ? " / No crossing" :
@@ -543,8 +618,8 @@
         time(lower.rise) + " to " + time(upper.rise) + " and " + time(upper.set) + " to " + time(lower.set)));
       $("twilight").hidden = false;
       const sun = daylight(t, ...coordinates);
-      const times = sun.polar ? (sun.minutes ? "Polar day" : "Polar night") :
-        "Sunrise " + time(sun.rise) + " / Sunset " + time(sun.set);
+      const times = sun.polar ? [sun.minutes ? "Polar day" : "Polar night"] :
+        ["Sunrise " + time(sun.rise), "Sunset " + time(sun.set)];
       let longest = -1, shortest = 1441, high, low;
       for (let day = Date.UTC(year, 0); day < Date.UTC(year + 1, 0); day += DAY) {
         const s = daylight(day, ...coordinates);
@@ -552,9 +627,14 @@
         if (minutes > longest) { longest = minutes; high = day; }
         if (minutes < shortest) { shortest = minutes; low = day; }
       }
-      $("sun").textContent = times + " / " + duration(sun.minutes) + " daylight. Longest " +
-        short(high) + " (" + duration(Math.round(longest)) + "), shortest " + short(low) +
-        " (" + duration(Math.round(shortest)) + "). Ties show the first date.";
+      const daily = put($("sun"), "div", "");
+      daily.className = "tools";
+      for (const label of times) put(daily, "span", label);
+      put(daily, "strong", duration(sun.minutes) + " daylight");
+      const extremes = put($("sun"), "div", "");
+      extremes.className = "tools hint";
+      put(extremes, "span", "Longest " + short(high) + " (" + duration(Math.round(longest)) + ")");
+      put(extremes, "span", "Shortest " + short(low) + " (" + duration(Math.round(shortest)) + ")");
     }
 
     function gardenDates() {
@@ -614,7 +694,22 @@
         panel.scrollIntoView({ block: "start" });
       };
     });
-    if (coordinates) [$("lat").value, $("lon").value] = coordinates;
+    for (const name of cities.keys()) put($("city"), "option", name);
+    if (coordinates) {
+      [$("lat").value, $("lon").value] = coordinates;
+      const saved = preference("city");
+      const city = cities.get(saved);
+      if (city && coordinates.every((v, i) => v === city[i])) $("city").value = saved;
+    }
+    $("city").onchange = () => {
+      finishLocation();
+      const city = cities.get($("city").value);
+      if (city) {
+        $("lat").value = city[0];
+        $("lon").value = city[1];
+      }
+      $("location").requestSubmit();
+    };
     let requestId = 0;
     function finishLocation(message = "") {
       requestId++;
@@ -641,10 +736,11 @@
           if (id !== requestId) return;
           if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude) ||
               Math.abs(coords.latitude) > 90 || Math.abs(coords.longitude) > 180) return fail({});
+          $("city").value = "";
           $("lat").value = coords.latitude.toFixed(2);
           $("lon").value = coords.longitude.toFixed(2);
           $("location").requestSubmit();
-          finishLocation("Using approximate coordinates.");
+          finishLocation();
         }, fail, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
       } catch (error) { fail(error); }
     };
@@ -654,17 +750,21 @@
       if (!checkDate($("date"))) return;
       coordinates = [$("lat").valueAsNumber, $("lon").valueAsNumber];
       preference("location", coordinates);
+      preference("city", $("city").value || null);
       render();
     };
-    $("location").oninput = () => {
+    $("location").oninput = e => {
+      if (e.target === $("lat") || e.target === $("lon")) $("city").value = "";
+      clearDaylightResults();
       finishLocation();
       $("date").setCustomValidity("");
-      $("sun").textContent = "";
-      $("twilight").hidden = true;
     };
     $("clearLocation").onclick = () => {
       finishLocation();
       coordinates = null;
+      $("city").value = "";
+      $("twilight").open = false;
+      preference("city", null);
       $("lat").value = $("lon").value = "";
       $("date").setCustomValidity("");
       preference("location", null);

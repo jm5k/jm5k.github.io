@@ -1,6 +1,184 @@
 ## Unreleased
 
 Date: 2026-12-21
+Short Title: Clear Daylight Location Labels
+Summary:
+
+Removed the device zone and example coordinates from the empty Daylight
+card. Presets show their zone. Manual and detected results show Device time.
+
+LCL Technical Details:
+
+- almanac.html uses a blank city option and empty coordinate fields.
+  clearDaylightResults clears the zone, results and twilight details.
+  Forget location also collapses twilight. Field labels remain accessible.
+- No changes to calculations, storage keys, CSS, tokens, layout rules,
+  dark theme, navigation or metadata.
+
+Files Touched:
+
+- almanac.html
+- CHANGELOG.md
+
+Testing Notes:
+
+- All 15 Node suites passed. Chromium, Firefox and WebKit verified initial
+  blank fields, Sydney persistence, simulated location, keyboard clearing
+  and reload with an America/New_York device zone.
+- Manual follow-up in Chrome, Edge and Safari includes screen reader
+  announcements for the blank city selection.
+
+Risks & Edge Cases:
+
+- Device time can differ from the local time at manually entered coordinates.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
+Short Title: Compact Daylight Controls and Results
+Summary:
+
+Shortened the Daylight card and replaced its three text buttons with
+owner-requested icons and hover descriptions to fit narrower windows.
+
+LCL Technical Details:
+
+- almanac.html adds inline SVG icons with matching titles and accessible
+  names. Existing focus styles and keyboard actions remain in place.
+- Page-local grid and container queries keep the actions grouped. Moved
+  the zone beside the heading and storage details into the sources panel.
+- The controller groups daylight results and omits the redundant success
+  message. No changes to calculations, storage, tokens, navigation, metadata
+  or dark theme.
+
+Files Touched:
+
+- almanac.html
+- CHANGELOG.md
+
+Testing Notes:
+
+- Chromium, Firefox and WebKit checks cover widths from 320 to 1280 pixels,
+  icon titles and keyboard actions with simulated location data.
+- Manual follow-up in Chrome, Edge and Safari includes screen reader output
+  and native hover timing.
+
+Risks & Edge Cases:
+
+- Touch devices may omit native hover descriptions. Narrow layouts use
+  additional rows to keep fields and buttons accessible.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
+Short Title: Add Daylight City Presets
+Summary:
+
+Added 14 city presets so visitors can calculate daylight without granting
+location access. City results use the selected city's local time.
+
+LCL Technical Details:
+
+- Added a labeled City selector and time zone readout. Grouped the buttons
+  and narrowed coordinate fields with page-local CSS for flexible wrapping.
+- The inline controller uses local coordinates and Intl time zones for
+  daylight, twilight, golden hour and adjacent-day labels. Manual entry and
+  detection use the device zone. Forget location also clears lcl-almanac-city.
+- Preserved existing keys, navigation, metadata, tokens and dark theme.
+
+Files Touched:
+
+- almanac.html
+- tests/almanac.test.js
+- README.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- Added tests for preset daylight, seasonal offsets and midnight rollover.
+- Chromium, Firefox and WebKit passed desktop preset checks with no location
+  requests, reload, manual edits, late response handling, clearing and a
+  390px overflow check. Manual follow-up in Chrome, Edge and Safari includes
+  keyboard and screen reader checks of the native selector.
+
+Risks & Edge Cases:
+
+- City centers are approximate. Time zone rules depend on browser data.
+  Monthly moon and season dates continue to use the device zone.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
+Short Title: Explain VPN Location Estimates
+Summary:
+
+Updated the Daylight hint to explain possible VPN gateway coordinates and
+how to correct them manually.
+
+LCL Technical Details:
+
+- Changed HTML copy only. Preserved the accessible description, scripts,
+  storage, navigation, metadata, CSS, layout, tokens and dark theme.
+
+Files Touched:
+
+- almanac.html
+- CHANGELOG.md
+
+Testing Notes:
+
+- Site, Almanac, lunar and time checks passed. Desktop Chromium confirmed
+  hint visibility and the button's aria-describedby reference.
+- Manual follow-up in Chrome, Firefox, Edge and Safari: check screen reader
+  output when tabbing to Use my location.
+
+Risks & Edge Cases:
+
+- Location sources vary by browser and device. A VPN may have no effect.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
+Short Title: Clarify Forget Location Button
+Summary:
+
+Renamed the Almanac Daylight button to Forget location and clarified which
+settings each button removes. The Garden planner retains Clear.
+
+LCL Technical Details:
+
+- Updated visible HTML text and the accessible button name. No changes to
+  scripts, storage, CSS, tokens, layout, theme, metadata or navigation.
+
+Files Touched:
+
+- almanac.html
+- CHANGELOG.md
+
+Testing Notes:
+
+- Site, Almanac, lunar and time checks passed. Desktop Chromium confirmed
+  saved coordinates disappear after reload while garden settings persist.
+- Manual follow-up in Chrome, Edge, Firefox and Safari: check keyboard focus
+  and screen reader announcement of the longer label.
+
+Risks & Edge Cases:
+
+- Forget location removes stored coordinates. Browser permission is unchanged.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
 Short Title: Move Daylight Above Monthly Calendar
 Summary:
 
