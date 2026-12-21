@@ -1,6 +1,29 @@
 ## Unreleased
 
 Date: 2026-12-21
+Short Title: Make Elapsed Time the Default
+Summary:
+The Time Calculator opens on Elapsed Time and lets users set either endpoint to the current local minute.
+
+Technical details:
+- Reordered HTML tabs and keyboard modes, updated the guide and selected panel, and added two individually labeled Now buttons.
+- Inline CSS pairs each input with its button. Inline JavaScript calls updateBetween after a one-time local clock reading.
+- No changes to tokens, dark mode, navigation, metadata, storage or shared calculations.
+
+Files touched:
+- time-calculator.html (markup, inline CSS and controller)
+- CHANGELOG.md
+
+Testing notes:
+- Time and duration suites and site audit passed. A Node controller simulation checked both buttons, overnight duration, reset and arrow-key navigation.
+- Local browser preview unavailable. Check desktop layout, focus and labels in Chrome, Edge, Firefox and Safari, including narrower windows.
+
+Risks and edge cases:
+- Now uses device time at minute precision. An earlier end still means the following day.
+
+---
+
+Date: 2026-12-21
 Short Title: Add Nationwide Frost Station Lookup
 Summary:
 

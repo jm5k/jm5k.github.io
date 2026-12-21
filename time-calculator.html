@@ -149,10 +149,17 @@
       font-weight: 600;
     }
 
-    .reset-button {
+    .reset-button,
+    .now-button {
       min-width: 74px;
       padding: 7px 11px;
       color: var(--accent);
+    }
+
+    .time-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
     }
 
     .form-grid {
@@ -307,24 +314,24 @@
 
     <div class="mode-tabs" role="tablist" aria-label="Calculation mode">
       <button
-        id="tab-intervals"
-        class="mode-tab"
-        type="button"
-        role="tab"
-        aria-selected="true"
-        aria-controls="panel-intervals"
-        data-mode="intervals"
-      >Intervals</button>
-      <button
         id="tab-between"
         class="mode-tab"
         type="button"
         role="tab"
-        aria-selected="false"
+        aria-selected="true"
         aria-controls="panel-between"
         data-mode="between"
+      >Elapsed Time</button>
+      <button
+        id="tab-intervals"
+        class="mode-tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-intervals"
+        data-mode="intervals"
         tabindex="-1"
-      >Between Times</button>
+      >Intervals</button>
       <button
         id="tab-shift"
         class="mode-tab"
@@ -353,6 +360,7 @@
         role="tabpanel"
         aria-labelledby="tab-intervals"
         data-panel="intervals"
+        hidden
       >
         <div class="panel-head">
           <h2>Intervals in Duration</h2>
@@ -403,21 +411,28 @@
         role="tabpanel"
         aria-labelledby="tab-between"
         data-panel="between"
-        hidden
       >
         <div class="panel-head">
-          <h2>Duration Between Times</h2>
+          <h2>Elapsed Time</h2>
           <button class="reset-button" type="button" data-reset="between">Reset</button>
         </div>
         <form id="form-between" data-form="between" novalidate>
           <div class="form-grid">
             <div class="field">
               <label for="between-start">Start</label>
-              <input id="between-start" type="time" value="08:35" required>
+              <div class="time-entry">
+                <input id="between-start" type="time" value="08:35" required>
+                <button type="button" class="now-button" data-now="between-start"
+                  aria-label="Now for start time" title="Set start to the current local time">Now</button>
+              </div>
             </div>
             <div class="field">
               <label for="between-end">End</label>
-              <input id="between-end" type="time" value="16:20" required>
+              <div class="time-entry">
+                <input id="between-end" type="time" value="16:20" required>
+                <button type="button" class="now-button" data-now="between-end"
+                  aria-label="Now for end time" title="Set end to the current local time">Now</button>
+              </div>
             </div>
           </div>
         </form>
@@ -536,9 +551,10 @@
         subtract time from a clock reading, or convert between time units.
         Choose a mode above and change its inputs to update the result.
         Calculations run in your browser; inputs are not uploaded or saved.</p>
-      <p><strong>Intervals</strong> counts complete intervals and any remainder.
-        <strong>Between Times</strong> finds the forward duration between two
-        clock times. <strong>Add / Subtract</strong> shifts a starting time and
+      <p><strong>Elapsed Time</strong> finds the forward duration between two
+        clock times. Select Now to set either time to the current local minute.
+        <strong>Intervals</strong> counts complete intervals and any remainder.
+        <strong>Add / Subtract</strong> shifts a starting time and
         reports any change of day. <strong>Convert</strong> changes a duration
         from one unit to another, from nanoseconds through decades.</p>
 
@@ -553,7 +569,7 @@
         </article>
         <article>
           <h3>Find elapsed time after midnight</h3>
-          <p>In <strong>Between Times</strong>, set Start to 23:30 (11:30 PM)
+          <p>In <strong>Elapsed Time</strong>, set Start to 23:30 (11:30 PM)
             and End to 01:15 (1:15 AM). The result is
             <strong>1 hour 45 minutes</strong>, or 105 minutes, with a
             Crosses midnight path.</p>
@@ -578,7 +594,7 @@
       </details>
       <details>
         <summary>What happens when a calculation crosses midnight?</summary>
-        <p>Between Times treats an end time earlier than the start as the next
+        <p>Elapsed Time treats an end time earlier than the start as the next
           day. Equal times give a duration of 0, not 24 hours. Add / Subtract
           reports a day offset when needed: 23:30 plus 2 hours is 1:30 AM
           on the next day.</p>
@@ -606,12 +622,12 @@
     (() => {
       "use strict";
 
-      const modes = ["intervals", "between", "shift", "convert"];
+      const modes = ["between", "intervals", "shift", "convert"];
       const tabs = modes.map((mode) => document.getElementById(`tab-${mode}`));
       const panels = Object.fromEntries(
         modes.map((mode) => [mode, document.getElementById(`panel-${mode}`)])
       );
-      let activeMode = "intervals";
+      let activeMode = modes[0];
 
       function numberText(value, digits = 6) {
         if (Number.isInteger(value)) return String(value);
@@ -836,6 +852,16 @@
         renderers[mode]();
         if (focusTab) tabs[modes.indexOf(mode)].focus();
       }
+
+      document.querySelectorAll("[data-now]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const now = new Date();
+          const hours = String(now.getHours()).padStart(2, "0");
+          const minutes = String(now.getMinutes()).padStart(2, "0");
+          document.getElementById(button.dataset.now).value = `${hours}:${minutes}`;
+          updateBetween();
+        });
+      });
 
       populateUnitSelectors();
 
