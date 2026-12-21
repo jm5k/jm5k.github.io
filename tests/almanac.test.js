@@ -3,16 +3,65 @@ const vm = require("node:vm");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const html = fs.readFileSync(path.join(__dirname, "../almanac.html"), "utf8");
+const stationData = fs.readFileSync(path.join(__dirname, "../almanac-frost.js"), "utf8");
+const LCLFrostStations = vm.runInNewContext(stationData + "\nLCLFrostStations;");
 const source = html.split("<script>")[1].split("    const $ =")[0];
-const { calendar, daylight, iso, cities, daylightClock, annualDaylight } = vm.runInNewContext(
-    source + "return { calendar, daylight, iso, cities, daylightClock, annualDaylight }; })();",
-    { LCLMoon: require("../lcl-moon.js") }
+const { calendar, daylight, iso, cities, daylightClock, annualDaylight, frostRange, nearbyStations, stationMatches } = vm.runInNewContext(
+    source + "return { calendar, daylight, iso, cities, daylightClock, annualDaylight, frostRange, nearbyStations, stationMatches }; })();",
+    { LCLFrostStations, LCLMoon: require("../lcl-moon.js") }
 );
 
 const home = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
 assert.equal((home.match(/href="almanac.html"/g) || []).length, 1);
 assert.ok(html.indexOf('src="lcl-moon.js"') < html.indexOf("LCLMoon.phaseAt"));
 new vm.Script(html.split("<script>")[1].split("</script>")[0]);
+
+assert.ok(html.includes('<script src="almanac-frost.js"></script>'));
+assert.equal(LCLFrostStations.length, 7247);
+const ids = new Set(), states = new Set();
+let pairs = 0, rollover = 0, cold = 0, insufficient = 0;
+for (const [id, state, name, lat, lon, last, next, elevation, quality] of LCLFrostStations) {
+    assert.match(id, /^US[A-Za-z0-9]{9}$/);
+    assert.ok(!ids.has(id) && name.length > 0);
+    ids.add(id);
+    states.add(state);
+    assert.ok(lat > 18 && lat < 72 && lon > -180 && lon < -66);
+    assert.ok(Number.isInteger(elevation));
+    if (!next) {
+        assert.equal(next, null);
+        assert.ok(last === "Y" || last === "V");
+        if (last === "V") cold++;
+        else insufficient++;
+        continue;
+    }
+    assert.match(quality, /^[SREP]$/);
+    pairs++;
+    if (last > next) rollover++;
+    for (const year of [2026, 2028]) {
+        const [a, b] = frostRange(year, [last, next, id]);
+        assert.equal(iso(a), year + "-" + last);
+        assert.equal(iso(b), (year + Number(last > next)) + "-" + next);
+        assert.ok(a < b && b - a <= 366 * 86400000);
+    }
+}
+assert.equal(states.size, 50);
+assert.deepEqual([pairs, rollover, cold, insufficient], [6692, 90, 475, 80]);
+assert.equal(stationMatches("FL", "tampa intl")[0][0], "USW00012842");
+assert.equal(stationMatches("", "usw00014820")[0][1], "OH");
+assert.equal(stationMatches("HI", "tampa").length, 0);
+assert.equal(nearbyStations([35.68, 139.69]).length, 0);
+const nearby = nearbyStations([27.9619, -82.5403]);
+assert.equal(nearby[0].row[0], "USW00012842");
+assert.equal(nearby[0].miles, 0);
+assert.equal(nearby.length, 10);
+assert.ok(nearby.every((item, i) => item.miles <= 100 && (!i || item.miles >= nearby[i-1].miles)));
+assert.equal(frostRange(2026, ["01-29", "01-08", ""]), null);
+assert.equal(frostRange(2026, ["02-29", "10-01", ""]), null);
+const tampa = frostRange(2026, ["01-29", "01-08", "USW00012842"]);
+const gardenEvents = calendar(2026, false, tampa).events.filter(e => e.group === "Garden");
+assert.equal(gardenEvents.length, 5);
+assert.ok(gardenEvents.every(e => iso(e.t).startsWith("2026-")));
+assert.ok(gardenEvents.some(e => iso(e.t) === "2026-12-18" && e.label.includes("peppers")));
 
 let solarCount = 0, lunarCount = 0;
 for (let y = 2007; y <= 2100; y++) {

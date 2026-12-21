@@ -1,6 +1,53 @@
 ## Unreleased
 
 Date: 2026-12-21
+Short Title: Add Nationwide Frost Station Lookup
+Summary:
+
+Expanded the Almanac Garden planner to all 50 states with a local NOAA
+station database. Users can search by state, name or ID, list nearby stations
+from Daylight coordinates, or continue entering custom dates.
+
+LCL Technical Details:
+
+- almanac-frost.js contains 7,247 NOAA 1991-2020 station records. The 36 F
+  medians supply 6,692 date pairs. The remaining records retain risk flags.
+- almanac.html adds labeled station controls, a live status, station elevation,
+  local distance sorting and flexible form styling for narrow windows.
+- The inline planner handles 90 cross-year station seasons and preserves
+  legacy dates, custom entry and the lcl-almanac-garden storage format.
+- No changes to design tokens, theme, navigation, metadata or permissions.
+
+Files Touched:
+
+- almanac.html (markup, inline styles and controller)
+- almanac-frost.js
+- tests/almanac.test.js
+- README.md
+- COMPONENTS.md
+- PROVENANCE.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- Compared all records with NOAA's source archive. All 15 Node suites passed.
+- Chromium, Firefox and WebKit passed state, search, nearby, Tampa rollover,
+  unavailable dates, custom entry, legacy reload, clearing and overflow checks
+  at desktop and narrow widths down to 320 pixels.
+- Manual follow-up in Chrome, Edge and Safari includes keyboard navigation,
+  screen reader announcements and native select behavior for long names.
+
+Risks & Edge Cases:
+
+- Historical frost risk varies by elevation and microclimate. 475 stations
+  have year-round risk and 80 have insufficient observations. No dates are
+  invented for either group. Custom dates must be in the same calendar year.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
 Short Title: Compare Monthly Daylight Averages
 Summary:
 

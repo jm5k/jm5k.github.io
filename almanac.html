@@ -98,6 +98,15 @@
       #location { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #location label:first-child, #location label:last-of-type { grid-column: span 2; }
     }
+    .station-tools { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 10px; }
+    .station-tools label, #garden label { min-width: 0; }
+    .station-tools label:nth-child(2) { flex: 1 1 13rem; }
+    .station-tools label:last-child { flex: 2 1 20rem; overflow: hidden; }
+    .station-tools input, .station-tools select { width: 100%; }
+    #station { text-overflow: ellipsis; }
+    #station:focus-visible { outline-offset: -2px; }
+    #station-info { margin: 8px 0; overflow-wrap: anywhere; }
+    #garden .tools { flex-wrap: nowrap; }
     #year { width: 6rem; }
     button, summary { cursor: pointer; }
     button { min-width: 38px; }
@@ -202,12 +211,18 @@
     <div id="months"></div>
     <section>
       <h2>Garden planner</h2>
-      <p class="hint">For gardens with spring and fall in the same calendar year, use local frost averages or pick a station. Station estimates use the 36 F frost threshold from NWS Cleveland, 1991-2020. Check local conditions before planting.</p>
+      <p class="hint">U.S. frost dates / NOAA 1991-2020 medians at 36 F. Check your local forecast before planting.</p>
+      <div class="station-tools">
+        <label>State<select id="state"><option value="">All states</option></select></label>
+        <label>Search<input type="search" id="station-search" placeholder="Station name or ID" autocomplete="off" /></label>
+        <button type="button" id="nearby" title="Find stations near your Daylight coordinates">Nearby</button>
+        <label>Station<select id="station" aria-describedby="station-info"></select></label>
+      </div>
+      <p id="station-info" class="hint" role="status"></p>
       <form id="garden">
-        <label>Station<select id="station"><option value="">Custom dates</option></select></label>
-        <label>Last spring frost<input type="date" id="spring" required /></label>
-        <label>First fall frost<input type="date" id="fall" required /></label>
-        <button>Plan</button><button type="button" id="clearGarden">Clear</button>
+        <label>Last frost<input type="date" id="spring" required /></label>
+        <label>Next frost<input type="date" id="fall" required /></label>
+        <div class="tools"><button>Plan</button><button type="button" id="clearGarden">Clear</button></div>
       </form>
       <p id="plant" aria-live="polite"></p>
     </section>
@@ -217,10 +232,13 @@
       <p>Moon dates are approximate phase crossings and can shift a day. Names follow a common North American list. Blue means a second full moon in one calendar month. Supermoon here means estimated full moon distance under 360,000 km.</p>
       <p>Eclipse predictions by Fred Espenak, NASA GSFC, cover 2007-2100 here, by date of greatest eclipse (dynamical time). Visibility varies. Meteor dates are typical peaks from the American Meteor Society. Solar estimates assume a level horizon and are less reliable near the poles.</p>
       <p>City presets use city time. Custom coordinates use device time. Use my location takes one reading rounded to two decimals. This browser stores your city, coordinates and garden settings when available. Forget location removes only the city and coordinates. Tied daylight extremes show the first date.</p>
+      <p>Choose a state, search by station name or ID, or use Nearby for up to 10 stations within 100 miles of the Daylight coordinates. No additional location request is made. Select Plan to save a station or custom dates.</p>
+      <p>NOAA NCEI annual normals (1991-2020) give the 50% dates for the last and first minimum temperatures at or below 36 F. This is a frost risk indicator. Elevation, terrain and local weather matter. Some stations have no usable date pair. In warm areas the next frost may fall early the following year.</p>
       <p>Garden dates use a two-week buffer after last frost and University of Minnesota Extension seed-starting intervals. They are planning estimates, not weather forecasts.</p>
     </details>
     <footer>&copy; 2025&ndash;2026 jm5k</footer>
   </main>
+  <script src="almanac-frost.js"></script>
   <script src="lcl-moon.js"></script>
   <script>
   (() => {
@@ -229,11 +247,36 @@
     const DAY = 86400000;
     const months = "January February March April May June July August September October November December".split(" ");
     const names = "Wolf Snow Worm Pink Flower Strawberry Buck Sturgeon Corn Hunter Beaver Cold".split(" ");
-    const stations = {
-      "Akron-Canton, OH": ["05-10", "10-08"], "Cleveland, OH": ["05-04", "10-14"],
-      "Erie, PA": ["05-06", "10-19"], "Mansfield, OH": ["05-12", "10-02"],
-      "Toledo, OH": ["05-08", "10-06"], "Youngstown, OH": ["05-18", "10-01"]
-    };
+    // Row format and data provenance are documented in almanac-frost.js.
+    const stationRows = typeof LCLFrostStations === "undefined" ? [] : LCLFrostStations;
+    const stations = new Map(stationRows.map(row => [row[0], row]));
+    const legacyNames = ["Akron-Canton, OH", "Cleveland, OH", "Erie, PA", "Mansfield, OH", "Toledo, OH", "Youngstown, OH"];
+
+    function stationMiles([lat, lon], row) {
+      const a = sin((row[3] - lat) / 2) ** 2 +
+        cos(lat) * cos(row[3]) * sin((row[4] - lon) / 2) ** 2;
+      return 7917.6 * Math.asin(Math.sqrt(Math.min(1, a)));
+    }
+    function nearbyStations(point) {
+      return stationRows.map(row => ({ row, miles: stationMiles(point, row) }))
+        .filter(item => item.miles <= 100)
+        .sort((a, b) => a.miles - b.miles).slice(0, 10);
+    }
+    function stationMatches(state, query) {
+      const terms = query.trim().toUpperCase().split(/[,\s]+/);
+      return stationRows.filter(([id, code, name]) => (!state || state === code) &&
+        terms.every(term => (name + " " + code + " " + id).toUpperCase().includes(term)));
+    }
+    function frostRange(y, saved) {
+      const [last, next, id] = saved;
+      const station = stations.get(id);
+      const crossesYear = last > next && station?.[5] === last && station[6] === next;
+      const start = Date.parse(y + "-" + last);
+      const end = Date.parse((crossesYear ? y + 1 : y) + "-" + next);
+      if (!(start < end) || iso(start).slice(5) !== last || iso(end).slice(5) !== next) return null;
+      return [start, end];
+    }
+
     const localKey = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
     const iso = t => new Date(t).toISOString().slice(0, 10);
     const month = t => new Date(t).getUTCMonth();
@@ -474,11 +517,19 @@
       }
       if (garden) {
         const [spring, fall] = garden;
-        add(spring, "Average last spring frost", "Garden");
-        add(fall, "Average first fall frost", "Garden");
+        // Keep the annual calendar in the selected year for cross-year seasons.
+        const inYear = t => Date.UTC(y, month(t), new Date(t).getUTCDate());
+        add(spring, "Estimated last frost", "Garden");
+        add(inYear(fall), "Estimated first frost", "Garden");
         for (const [offset, label] of [[-42, "Start peppers indoors"], [-28, "Start tomatoes indoors"],
           [14, "Check warmth for transplanting"]]) {
-          if (spring + 14 * DAY < fall) add(spring + offset * DAY, label, "Garden");
+          if (spring + 14 * DAY >= fall) continue;
+          let t = spring + offset * DAY;
+          if (t < start || t >= end) {
+            const adjacent = Date.UTC(t < start ? y + 1 : y - 1, month(spring), new Date(spring).getUTCDate());
+            t = adjacent + offset * DAY;
+          }
+          add(t, label, "Garden");
         }
       }
       return { events: events.sort((a, b) => a.t - b.t), workdays };
@@ -724,20 +775,22 @@
     function gardenDates() {
       $("plant").textContent = "";
       if (!frost) return null;
-      const [spring, fall] = frost.slice(0, 2).map(md => Date.parse(year + "-" + md));
-      if (!(spring < fall) || iso(spring).slice(5) !== frost[0] || iso(fall).slice(5) !== frost[1]) {
+      const range = frostRange(year, frost);
+      if (!range) {
         $("plant").textContent = "Choose two valid frost dates for this year, spring before fall.";
         return null;
       }
+      const [spring, fall] = range;
       const gap = (fall - spring) / DAY - 1;
-      const window = (a, b) => [a, b].map(offset => {
+      const plantingDate = offset => {
         const t = spring + offset * DAY;
-        return short(t) + (t < Date.UTC(year, 0) ? " " + (year - 1) : "");
-      }).join(" to ");
+        const y = new Date(t).getUTCFullYear();
+        return short(t) + (y === year ? "" : " " + y);
+      };
       $("plant").textContent = gap + " full days between frosts. " + (gap < 14 ?
         "Too short for the two-week transplant buffer." :
-        "Start peppers indoors around " + short(spring - 42 * DAY) + " and tomatoes " + window(-28, -21) +
-        ". Check for warm soil and nights before transplanting from " + short(spring + 14 * DAY) + ".");
+        "Start peppers indoors around " + plantingDate(-42) + " and tomatoes " + plantingDate(-28) + " to " + plantingDate(-21) +
+        ". Check for warm soil and nights before transplanting from " + plantingDate(14) + ".");
       return [spring, fall];
     }
 
@@ -748,10 +801,7 @@
         $(id).max = year + "-12-31";
       }
       $("date").value = year === new Date(today).getUTCFullYear() ? iso(today) : $("date").min;
-      $("spring").value = frost ? year + "-" + frost[0] : "";
-      $("fall").value = frost ? year + "-" + frost[1] : "";
-      $("station").value = frost?.[2] || "";
-      $("fall").setCustomValidity("");
+      setDatesForGarden();
     }
     function changeYear(y) {
       if (!validYear(y)) return;
@@ -833,6 +883,7 @@
       e.preventDefault();
       if (!checkDate($("date"))) return;
       coordinates = [$("lat").valueAsNumber, $("lon").valueAsNumber];
+      locationChanged();
       preference("location", coordinates);
       preference("city", $("city").value || null);
       render();
@@ -851,24 +902,124 @@
       preference("city", null);
       $("lat").value = $("lon").value = "";
       $("date").setCustomValidity("");
+      locationChanged();
       preference("location", null);
       render();
     };
-    for (const name of Object.keys(stations)) put($("station"), "option", name);
-    $("station").onchange = () => {
-      $("spring").setCustomValidity("");
-      const dates = stations[$("station").value];
-      if (dates) {
-        $("spring").value = year + "-" + dates[0];
-        $("fall").value = year + "-" + dates[1];
+    const state = $("state"), search = $("station-search"), station = $("station");
+    const stationInfo = $("station-info");
+    const stateNames = "Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada New_Hampshire New_Jersey New_Mexico New_York North_Carolina North_Dakota Ohio Oklahoma Oregon Pennsylvania Rhode_Island South_Carolina South_Dakota Tennessee Texas Utah Vermont Virginia Washington West_Virginia Wisconsin Wyoming".split(" ");
+    const codes = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+    codes.forEach((code, i) => put(state, "option", stateNames[i].replace("_", " ")).value = code);
+    let isNearby = false;
+
+    function stationList(rows, message) {
+      station.replaceChildren();
+      put(station, "option", "Custom dates").value = "";
+      for (const { row, miles } of rows) {
+        const [id, code, name, , , , next] = row;
+        const distance = miles === undefined ? "" : miles.toFixed(1) + " mi / ";
+        const label = distance + name + ", " + code + " / " + id + (next ? "" : " (no dates)");
+        put(station, "option", label).value = id;
       }
-      $("fall").setCustomValidity("");
-      $("plant").textContent = "";
-    };
-    $("garden").oninput = e => {
+      stationInfo.textContent = stationRows.length ? message : "Station data unavailable. Enter custom dates.";
+    }
+
+    function resetFrostInputs() {
       $("spring").setCustomValidity("");
-      if (e.target !== $("station")) $("station").value = "";
       $("fall").setCustomValidity("");
+      $("fall").max = year + "-12-31";
+      $("spring").value = $("fall").value = "";
+      $("plant").textContent = "";
+    }
+
+    function filterStations() {
+      isNearby = false;
+      if (!state.value && !search.value.trim()) {
+        stationList([], "Choose a state, search, or use Nearby with your Daylight location.");
+        return;
+      }
+      const matches = stationMatches(state.value, search.value);
+      const limit = state.value ? matches.length : 100;
+      const message = matches.length > limit ? "First 100 of " + matches.length + " matches. Narrow your search." :
+        matches.length ? matches.length + " matching stations. Choose a station or enter custom dates." :
+        "No matches. Try another name or enter custom dates.";
+      stationList(matches.slice(0, limit).map(row => ({ row })), message);
+    }
+
+    function showStation(row, applied = false) {
+      const [, , , , , last, next, feet, quality] = row;
+      resetFrostInputs();
+      const source = { S: "Standard", R: "Representative", E: "Estimated", P: "Provisional" };
+      const elevation = row[2] + ", " + row[1] + " / " + feet.toLocaleString("en-US") + " ft / ";
+      if (!next) {
+        stationInfo.textContent = elevation + (last === "V" ? "Year-round frost risk." :
+          "Insufficient frost observations.") + " Choose another station or enter custom dates.";
+        return;
+      }
+      const endYear = last > next ? year + 1 : year;
+      $("spring").value = year + "-" + last;
+      $("fall").max = endYear + "-12-31";
+      $("fall").value = endYear + "-" + next;
+      stationInfo.textContent = elevation + source[quality] + " normal. " +
+        (endYear > year ? "Season crosses New Year. " : "") + (applied ? "Plan applied." : "Select Plan to save.");
+    }
+
+    function restoreStation() {
+      const key = frost?.[2] || "";
+      const row = stations.get(key);
+      state.value = row?.[1] || "";
+      search.value = "";
+      filterStations();
+      if (row && row[6] && row[5] === frost[0] && row[6] === frost[1]) {
+        station.value = key;
+        showStation(row, true);
+      } else if (legacyNames.includes(key)) {
+        stationInfo.textContent = "Saved " + key + " dates from NWS Cleveland. Choose a station to update.";
+      }
+    }
+
+    function locationChanged() {
+      if (isNearby) setDatesForGarden();
+    }
+    function setDatesForGarden() {
+      resetFrostInputs();
+      if (frost) {
+        $("spring").value = year + "-" + frost[0];
+        $("fall").value = year + "-" + frost[1];
+      }
+      restoreStation();
+    }
+    state.onchange = search.oninput = () => {
+      resetFrostInputs();
+      filterStations();
+    };
+    $("nearby").onclick = () => {
+      if (!coordinates || coordinates[0] !== $("lat").valueAsNumber || coordinates[1] !== $("lon").valueAsNumber) {
+        stationInfo.textContent = "Set a location in Daylight first, or search by station.";
+        return;
+      }
+      isNearby = true;
+      state.value = search.value = "";
+      resetFrostInputs();
+      const results = nearbyStations(coordinates);
+      stationList(results, results.length ? "Closest stations to your Daylight coordinates. Compare elevations." :
+        "No stations within 100 miles. Search by state or enter custom dates.");
+    };
+    station.onchange = () => {
+      const row = stations.get(station.value);
+      if (row) showStation(row);
+      else {
+        resetFrostInputs();
+        stationInfo.textContent = "Enter both dates for the selected year.";
+      }
+    };
+    $("garden").oninput = () => {
+      $("spring").setCustomValidity("");
+      $("fall").setCustomValidity("");
+      station.value = "";
+      $("fall").max = year + "-12-31";
+      stationInfo.textContent = "Custom dates / Enter the last and next frost in the same year.";
       $("plant").textContent = "";
     };
     $("garden").onsubmit = e => {
@@ -881,13 +1032,14 @@
       }
       frost = [$("spring").value.slice(5), $("fall").value.slice(5), $("station").value];
       preference("garden", frost);
+      if (station.value) showStation(stations.get(station.value), true);
+      else stationInfo.textContent = "Custom dates applied.";
       render();
     };
     $("clearGarden").onclick = () => {
       frost = null;
       $("garden").reset();
-      $("spring").setCustomValidity("");
-      $("fall").setCustomValidity("");
+      setDatesForGarden();
       preference("garden", null);
       render();
     };

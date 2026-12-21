@@ -33,6 +33,37 @@ badges and external hyperlinks are references rather than core tool dependencies
 - No dependencies or downloaded assets were added. Reference sites are consulted
   only during development; runtime calculations make no network requests.
 
+## Annual Almanac frost stations
+
+Source: NOAA National Centers for Environmental Information, [U.S. Annual/Seasonal
+Climate Normals 1991-2020](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC01619),
+version 1.0.1. [Station archive](https://www.ncei.noaa.gov/data/normals-annualseasonal/1991-2020/archive/us-climate-normals_1991-2020_v1.0.1_annualseasonal_multivariate_by-station_c20230404.tar.gz)
+and [annual field definitions](https://www.ncei.noaa.gov/data/normals-annualseasonal/1991-2020/doc/Normals_ANN_Documentation_1991-2020.pdf).
+Archive SHA-256: 0fdb814203150780d4ee0c5d53c7844a237a21881101fb7d922b0aa3a1fd190f.
+
+- The local almanac-frost.js snapshot contains 7,247 stations across all
+  50 states with a U.S. station name suffix and the 36 F probability fields.
+  The raw archive is not shipped. Station coordinates are public metadata.
+- Read each CSV by field name. Split NAME at the final state suffix, retain
+  STATION, LATITUDE and LONGITUDE, and round ELEVATION in meters to feet.
+  Sort by state code, station name and ID. Keep duplicate names with separate IDs.
+- Convert ANN-TMIN-PRBLST-T36FP50 and ANN-TMIN-PRBFST-T36FP50 from MM/DD
+  to MM-DD. These are 50% dates for minimum air temperatures at or below
+  36 F, a frost risk indicator. They do not predict actual ground frost.
+  Of 6,692 pairs, 90 have an earlier first-frost month/day than the last
+  frost. The planner places that next frost in the following year.
+- For missing pairs retain the NOAA measurement flag and a null end date.
+  V means year-round risk (475), Y means insufficient values (80).
+  No dates are inferred for either. Completeness codes are S standard,
+  R representative, E estimated and P provisional. Some records rely on
+  nearby stations or fewer than 30 years of observations.
+- The browser estimates straight-line distances from the existing Daylight
+  coordinates. Closest stations may differ in elevation and microclimate.
+  The six original NWS Cleveland presets retain their saved dates until
+  replaced. They are independent of the new median lookup.
+- Verify replacements against the source and run node tests/almanac.test.js
+  after reviewing coverage, flags and dates for the new period.
+
 ## Unresolved provenance
 
 The original sources and separate licensing, if any, of profile imagery, icons,

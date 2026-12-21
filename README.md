@@ -281,6 +281,7 @@ also shows the ordinal Julian YYYY-DDD date.
 - `lcl-time.js` — Pure shared clock-formatting utilities
 - `almanac.html` - Annual Almanac for 2007-2100. Share a year with `?year=2027`. Choose from 14 city presets for local daylight times without location permission. Coordinates, city and frost preferences stay in localStorage under `lcl-almanac-location`, `lcl-almanac-city` and `lcl-almanac-garden`. NASA eclipse coverage spans 2007-2100. Daylight compares average daily light for each month on a 0-24 hour scale, highlights the current month and shows the longest and shortest days. It also includes three twilight levels and photographic golden hour. Use my location requests a single browser reading, rounds to two decimals and uses the same local settings as manual entry.
 - `moon-phases.html` — Yearly lunar calendar, accessed by homepage icon and About card
+- `almanac-frost.js` - Local NOAA 1991-2020 station data for all 50 states. In Garden planner, search by state, station name or ID. Nearby uses the existing Daylight coordinates to list up to ten stations within 100 miles. Choose a station or enter custom dates, then select Plan. Station dates use the 36 F median and can span New Year. Custom dates must be in the same year. See PROVENANCE.md for coverage and limitations.
 - `lcl-moon.js` — Pure lunar phase estimates and shared SVG-path geometry
 - `lcl-duration.js` — BigInt-backed duration units, calculation, precision metadata, and formatting utilities
 - `lcl-date.js` — Pure timezone-safe Gregorian date-only calculation and formatting utilities
