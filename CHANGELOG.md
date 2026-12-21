@@ -1,6 +1,49 @@
 ## Unreleased
 
 Date: 2026-12-21
+Short Title: Compare Monthly Daylight Averages
+Summary:
+
+Added a twelve-month graph to the Almanac Daylight card. Each bar shows
+average daylight per day so months of different lengths can be compared.
+
+LCL Technical Details:
+
+- almanac.html adds a labeled figure with accessible monthly values,
+  hover titles, current-month emphasis and highlighted annual extreme dates.
+- Page-local CSS uses existing dark tokens and --daylight for bar height.
+  A fixed 0-24 hour scale and six-column narrow layout preserve comparisons.
+- annualDaylight reuses the annual extrema scan. showDaylightChart displays
+  rounded averages and clearDaylightResults removes stale results.
+- No changes to solar formulas, storage keys, navigation or metadata.
+
+Files Touched:
+
+- almanac.html (markup, styles and controller)
+- tests/almanac.test.js
+- README.md
+- COMPONENTS.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- All 15 Node suites passed, including leap years, polar months, hemisphere
+  comparisons, equatorial averages and first tied extrema.
+- Chromium, WebKit and Firefox passed 320-1280px checks, city, year,
+  simulated location, manual and Forget location interactions.
+- Manual follow-up in Chrome, Edge and Safari includes keyboard navigation,
+  saved-location reload and screen reader pronunciation of monthly values.
+
+Risks & Edge Cases:
+
+- Averages inherit existing horizon assumptions. Polar night has no bar
+  height and retains a numeric value. Only the current year marks a month.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
 Short Title: Clear Daylight Location Labels
 Summary:
 

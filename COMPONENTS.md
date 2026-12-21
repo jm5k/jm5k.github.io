@@ -600,7 +600,7 @@ The public suite maps its pages to the component patterns above as follows:
 
 - index.html adds a calendar icon next to the moon in the date row.
 - almanac.html uses a month rail, native year and date controls, event disclosures,
-  local daylight, twilight and golden hour estimates, optional one-time browser location and a frost planner. The inline controller reads
+  local daylight, a monthly bar chart of daily averages, twilight and golden hour estimates, optional one-time browser location and a frost planner. The inline controller reads
   LCLMoon after lcl-moon.js loads. Only the homepage links to the almanac.
 
 ## 11.7 Moon Phases Components

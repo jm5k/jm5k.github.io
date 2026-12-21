@@ -4,8 +4,8 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const html = fs.readFileSync(path.join(__dirname, "../almanac.html"), "utf8");
 const source = html.split("<script>")[1].split("    const $ =")[0];
-const { calendar, daylight, iso, cities, daylightClock } = vm.runInNewContext(
-    source + "return { calendar, daylight, iso, cities, daylightClock }; })();",
+const { calendar, daylight, iso, cities, daylightClock, annualDaylight } = vm.runInNewContext(
+    source + "return { calendar, daylight, iso, cities, daylightClock, annualDaylight }; })();",
     { LCLMoon: require("../lcl-moon.js") }
 );
 
@@ -67,6 +67,38 @@ for (const [name, jan, jun] of [
     assert.equal(format(june + 43200000, june), jun);
 }
 assert.equal(daylightClock("Asia/Tokyo")(june + 20 * 3600000, june), "5:00 AM (Jun 22)");
+// Compare monthly means and extrema against the individual daily samples.
+for (const year of [2026, 2028, 2100]) {
+    for (const coords of [[40.71, -74.01], [-33.87, 151.21], [0, 0], [80, 0], [-80, 0]]) {
+        const { averages, high, low, longest, shortest } = annualDaylight(year, coords);
+        const days = [];
+        assert.equal(averages.length, 12);
+        for (let m = 0; m < 12; m++) {
+            const count = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+            let total = 0;
+            for (let d = 1; d <= count; d++) {
+                const date = Date.UTC(year, m, d);
+                const { rise, set } = daylight(date, ...coords);
+                const minutes = (set - rise) / 60000;
+                total += minutes;
+                days.push({ date, minutes });
+            }
+            assert.equal(averages[m], Math.round(total / count));
+            assert.ok(averages[m] >= 0 && averages[m] <= 1440);
+        }
+        const values = days.map(d => d.minutes);
+        assert.equal(longest, Math.max(...values));
+        assert.equal(shortest, Math.min(...values));
+        assert.equal(high, days[values.indexOf(longest)].date);
+        assert.equal(low, days[values.indexOf(shortest)].date);
+        if (coords[0] > 0) assert.ok(averages[5] > averages[11]);
+        if (coords[0] < 0) assert.ok(averages[5] < averages[11]);
+        if (coords[0] === 80) {
+            assert.equal(averages[5], 1440);
+            assert.equal(averages[11], 0);
+        }
+    }
+}
 const ny = daylight(june, 40.71, -74.01);
 const edges = [-18, -12, -6, -4, -0.833, 6].map(angle => daylight(june, 40.71, -74.01, angle));
 for (let i = 1; i < edges.length; i++) {

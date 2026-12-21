@@ -57,6 +57,38 @@
     #geoStatus:empty, #sun:empty { margin: 0; }
     #sun .tools { gap: 4px 20px; }
     #sun .hint { margin-top: 4px; }
+    #daylight-chart { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
+    #daylight-chart figcaption { color: var(--fg); margin-bottom: 8px; }
+    #daylight-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .sun-axis { display: none; }
+    @container (min-width: 40rem) {
+      #daylight-months { grid-template-columns: 4ch repeat(12, minmax(0, 1fr)); }
+      .sun-axis {
+        display: flex; flex-direction: column; justify-content: space-between;
+        height: 96px; font-size: 0.75rem; line-height: 1; color: var(--muted);
+      }
+    }
+    .sun-month { text-align: center; color: var(--muted); font-size: 0.8rem; }
+    .sun-month b { display: block; color: var(--fg); font-weight: normal; }
+    .sun-track {
+      display: flex; align-items: end; justify-content: center; height: 96px; margin-bottom: 5px;
+      background: repeating-linear-gradient(to top, var(--border) 0 1px, transparent 1px 25%);
+      border-top: 1px solid var(--border);
+    }
+    .sun-bar {
+      width: 56%; height: var(--daylight); background: var(--switch-track-active);
+      border-top: 2px solid var(--switch-border-active); border-radius: 3px 3px 0 0;
+    }
+    .sun-month[aria-current] .sun-bar, .sun-month:hover .sun-bar {
+      background: var(--switch-border-active); border-color: var(--accent);
+    }
+    .sun-month[aria-current] b { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .sun-month .sun-bar[data-zero] { border: 0; }
+    #sun .extreme { color: var(--accent); font-weight: normal; }
+    @container (max-width: 36rem) {
+      #daylight-months { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 12px; }
+      .sun-track { height: 68px; }
+    }
     #twilight { margin: 12px 0 0; }
     @container (max-width: 44rem) {
       #location { grid-template-columns: 1.5fr 1fr 1fr; }
@@ -149,6 +181,10 @@
       <p id="privacy" class="hint">City presets need no permission. A VPN may show its gateway's location.</p>
       <p id="geoStatus" role="status"></p>
       <div id="sun" aria-live="polite"></div>
+      <figure id="daylight-chart" hidden>
+        <figcaption class="hint">Daily average <span id="chart-year"></span> <small>(h:mm)</small></figcaption>
+        <div id="daylight-months" role="list"></div>
+      </figure>
       <details id="twilight" hidden>
         <summary>Twilight and golden hour</summary>
         <div id="lightTimes"></div>
@@ -227,6 +263,24 @@
       const half = 4 * Math.acos(Math.max(-1, Math.min(1, angle))) / rad;
       return { minutes: Math.round(2 * half), polar: Math.abs(angle) >= 1,
         rise: noon - (equation + half) * 60000, set: noon - (equation - half) * 60000 };
+    }
+
+    // Average unrounded daily durations, including leap days and polar days.
+    function annualDaylight(year, coordinates) {
+      let longest = -1, shortest = 1441, high, low;
+      const averages = months.map((_, m) => {
+        const first = Date.UTC(year, m), end = Date.UTC(year, m + 1);
+        let total = 0;
+        for (let day = first; day < end; day += DAY) {
+          const s = daylight(day, ...coordinates);
+          const minutes = (s.set - s.rise) / 60000;
+          total += minutes;
+          if (minutes > longest) { longest = minutes; high = day; }
+          if (minutes < shortest) { shortest = minutes; low = day; }
+        }
+        return Math.round(total / ((end - first) / DAY));
+      });
+      return { averages, high, low, longest, shortest };
     }
 
     // Leading lunar distance terms in km (Meeus, Astronomical Algorithms, table 47.A).
@@ -580,7 +634,39 @@
     }
 
     const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    function showDaylightChart(averages) {
+      $("chart-year").textContent = "/ " + year;
+      const current = new Date(today);
+      const axis = put($("daylight-months"), "div", "");
+      axis.className = "sun-axis";
+      axis.setAttribute("aria-hidden", "true");
+      for (const label of ["24h", "12h", "0h"]) put(axis, "span", label);
+      averages.forEach((minutes, m) => {
+        const column = put($("daylight-months"), "div", "");
+        column.className = "sun-month";
+        column.setAttribute("role", "listitem");
+        const hours = Math.floor(minutes / 60), remainder = minutes % 60;
+        column.title = months[m] + " / " + hours + "h " + remainder + "m average daylight";
+        column.setAttribute("aria-label", column.title);
+        if (year === current.getUTCFullYear() && m === current.getUTCMonth()) {
+          column.setAttribute("aria-current", "date");
+        }
+        const track = put(column, "div", "");
+        track.className = "sun-track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = put(track, "div", "");
+        bar.className = "sun-bar";
+        bar.style.setProperty("--daylight", (minutes / 1440 * 100) + "%");
+        if (!minutes) bar.setAttribute("data-zero", "");
+        put(column, "b", months[m].slice(0, 3));
+        put(column, "span", hours + ":" + String(remainder).padStart(2, "0"));
+      });
+      $("daylight-chart").hidden = false;
+    }
+
     function clearDaylightResults() {
+      $("daylight-chart").hidden = true;
+      $("daylight-months").replaceChildren();
       $("zone").textContent = "";
       $("zone").hidden = true;
       $("sun").textContent = "";
@@ -620,21 +706,19 @@
       const sun = daylight(t, ...coordinates);
       const times = sun.polar ? [sun.minutes ? "Polar day" : "Polar night"] :
         ["Sunrise " + time(sun.rise), "Sunset " + time(sun.set)];
-      let longest = -1, shortest = 1441, high, low;
-      for (let day = Date.UTC(year, 0); day < Date.UTC(year + 1, 0); day += DAY) {
-        const s = daylight(day, ...coordinates);
-        const minutes = (s.set - s.rise) / 60000;
-        if (minutes > longest) { longest = minutes; high = day; }
-        if (minutes < shortest) { shortest = minutes; low = day; }
-      }
+      const { averages, high, low, longest, shortest } = annualDaylight(year, coordinates);
       const daily = put($("sun"), "div", "");
       daily.className = "tools";
       for (const label of times) put(daily, "span", label);
       put(daily, "strong", duration(sun.minutes) + " daylight");
       const extremes = put($("sun"), "div", "");
       extremes.className = "tools hint";
-      put(extremes, "span", "Longest " + short(high) + " (" + duration(Math.round(longest)) + ")");
-      put(extremes, "span", "Shortest " + short(low) + " (" + duration(Math.round(shortest)) + ")");
+      for (const [label, date, minutes] of [["Longest", high, longest], ["Shortest", low, shortest]]) {
+        const item = put(extremes, "span", label + " ");
+        put(item, "b", short(date)).className = "extreme";
+        item.append(" (" + duration(Math.round(minutes)) + ")");
+      }
+      showDaylightChart(averages);
     }
 
     function gardenDates() {
