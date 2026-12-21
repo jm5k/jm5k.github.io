@@ -103,7 +103,7 @@
         <option>Sky</option><option>Seasons</option><option>Garden</option>
       </select>
     </div>
-    <p class="hint">U.S. dates and observances. Moon and season estimates use your device time zone. Global eclipse dates cover 2021-2030.</p>
+    <p class="hint">U.S. dates and observances. Moon and season estimates use your device time zone. Global eclipse dates cover 2007-2100.</p>
     <div id="months"></div>
     <section>
       <h2>Daylight</h2>
@@ -112,9 +112,17 @@
         <label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required placeholder="40.71" /></label>
         <label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required placeholder="-74.01" /></label>
         <label>Date<input type="date" id="date" required /></label>
-        <button>Calculate</button><button type="button" id="clearLocation">Clear</button>
+        <button>Calculate</button>
+        <button type="button" id="locate" aria-describedby="privacy">Use my location</button><button type="button" id="clearLocation">Clear</button>
       </form>
+      <p id="privacy" class="hint">Use my location requests one browser reading and saves coordinates rounded to two decimals on this device.</p>
+      <p id="geoStatus" role="status"></p>
       <p id="sun" aria-live="polite"></p>
+      <details id="twilight" hidden>
+        <summary>Twilight and golden hour</summary>
+        <div id="lightTimes"></div>
+        <p class="hint">Dawn and dusk use sun angles of -6, -12 and -18 degrees. Golden hour uses -4 to +6 degrees. Some angles are never crossed at high latitudes.</p>
+      </details>
       <p class="hint">Coordinates and garden settings stay in this browser when storage is available. Clear removes the corresponding settings.</p>
     </section>
     <section>
@@ -132,7 +140,7 @@
       <summary>Sources, estimates and coverage</summary>
       <p>Years 2007-2100 use modern U.S. daylight saving rules where observed. Workdays exclude weekends and observed nationwide federal holidays under OPM rules. Future laws may change. Zodiac animal refers to the lunar year beginning within the selected year.</p>
       <p>Moon dates are approximate phase crossings and can shift a day. Names follow a common North American list. Blue means a second full moon in one calendar month. Supermoon here means estimated full moon distance under 360,000 km.</p>
-      <p>NASA GSFC eclipse catalogs cover 2021-2030 here, by date of greatest eclipse (dynamical time). Visibility varies. Meteor dates are typical peaks from the American Meteor Society. Solar estimates assume a level horizon and are less reliable near the poles.</p>
+      <p>Eclipse predictions by Fred Espenak, NASA GSFC, cover 2007-2100 here, by date of greatest eclipse (dynamical time). Visibility varies. Meteor dates are typical peaks from the American Meteor Society. Solar estimates assume a level horizon and are less reliable near the poles.</p>
       <p>Garden dates use a two-week buffer after last frost and University of Minnesota Extension seed-starting intervals. They are planning estimates, not weather forecasts.</p>
     </details>
     <footer>&copy; 2025&ndash;2026 jm5k</footer>
@@ -172,10 +180,10 @@
       return { longitude, equation, declination: Math.asin(sin(tilt) * sin(longitude)) / rad };
     }
 
-    function daylight(t, lat, lon) {
+    function daylight(t, lat, lon, altitude = -0.833) {
       const noon = t + (720 - 4 * lon) * 60000;
       const { equation, declination } = solar(noon);
-      const angle = (cos(90.833) - sin(lat) * sin(declination)) / (cos(lat) * cos(declination));
+      const angle = (cos(90 - altitude) - sin(lat) * sin(declination)) / (cos(lat) * cos(declination));
       const half = 4 * Math.acos(Math.max(-1, Math.min(1, angle))) / rad;
       return { minutes: Math.round(2 * half), polar: Math.abs(angle) >= 1,
         rise: noon - (equation + half) * 60000, set: noon - (equation - half) * 60000 };
@@ -189,14 +197,104 @@
       return 385000.56 - 20905 * cos(m) - 3699 * cos(2*e - m) - 2956 * cos(2*e) - 570 * cos(2*m);
     }
 
-    // NASA GSFC SEdecade/SEdecade2021.html and LEdecade/LEdecade2021.html.
-    const eclipses = [
-      "0610A 1204T 0526t 1119p", "0430P 1025P 0516t 1108t",
-      "0420H 1014A 0505n 1028p", "0408T 1002A 0325n 0918p",
-      "0329P 0921P 0314t 0907t", "0217A 0812T 0303t 0828p",
-      "0206A 0802T 0220n 0718n 0817n", "0126A 0722T 0112p 0706p 1231t",
-      "0114P 0612P 0711P 1205P 0626t 1220t", "0601A 1125T 0615p 1209n"
-    ];
+    // Fred Espenak, NASA GSFC, decade catalogs 2001-2100 (date of greatest eclipse).
+    // eclipse.gsfc.nasa.gov/{SE,LE}decade/ - MMDD plus type, uppercase for solar.
+    const eclipses = {
+      2007: "0319P 0911P 0303t 0828t",
+      2008: "0207A 0801T 0221t 0816p",
+      2009: "0126A 0722T 0209n 0707n 0806n 1231p",
+      2010: "0115A 0711T 0626p 1221t",
+      2011: "0104P 0601P 0701P 1125P 0615t 1210t",
+      2012: "0520A 1113T 0604p 1128n",
+      2013: "0510A 1103H 0425p 0525n 1018n",
+      2014: "0429A 1023P 0415t 1008t",
+      2015: "0320T 0913P 0404t 0928t",
+      2016: "0309T 0901A 0323n 0916n",
+      2017: "0226A 0821T 0211n 0807p",
+      2018: "0215P 0713P 0811P 0131t 0727t",
+      2019: "0106P 0702T 1226A 0121t 0716p",
+      2020: "0621A 1214T 0110n 0605n 0705n 1130n",
+      2021: "0610A 1204T 0526t 1119p",
+      2022: "0430P 1025P 0516t 1108t",
+      2023: "0420H 1014A 0505n 1028p",
+      2024: "0408T 1002A 0325n 0918p",
+      2025: "0329P 0921P 0314t 0907t",
+      2026: "0217A 0812T 0303t 0828p",
+      2027: "0206A 0802T 0220n 0718n 0817n",
+      2028: "0126A 0722T 0112p 0706p 1231t",
+      2029: "0114P 0612P 0711P 1205P 0626t 1220t",
+      2030: "0601A 1125T 0615p 1209n",
+      2031: "0521A 1114H 0507n 0605n 1030n",
+      2032: "0509A 1103P 0425t 1018t",
+      2033: "0330T 0923P 0414t 1008t",
+      2034: "0320T 0912A 0403n 0928p",
+      2035: "0309A 0902T 0222n 0819p",
+      2036: "0227P 0723P 0821P 0211t 0807t",
+      2037: "0116P 0713T 0131t 0727p",
+      2038: "0105A 0702A 1226T 0121n 0617n 0716n 1211n",
+      2039: "0621A 1215T 0606p 1130p",
+      2040: "0511P 1104P 0526t 1118t",
+      2041: "0430T 1025A 0516p 1108p",
+      2042: "0420T 1014A 0405n 0929n",
+      2043: "0409T 1003A 0325t 0919t",
+      2044: "0228A 0823T 0313t 0907t",
+      2045: "0216A 0812T 0303n 0827n",
+      2046: "0205A 0802T 0122p 0718p",
+      2047: "0126P 0623P 0722P 1216P 0112t 0707t",
+      2048: "0611A 1205T 0101t 0626p 1220n",
+      2049: "0531A 1125H 0517n 0615n 1109n",
+      2050: "0520H 1114P 0506t 1030t",
+      2051: "0411P 1004P 0426t 1019t",
+      2052: "0330T 0922A 0414n 1008p",
+      2053: "0320A 0912T 0304n 0829n",
+      2054: "0309P 0803P 0902P 0222t 0818t",
+      2055: "0127P 0724T 0211t 0807p",
+      2056: "0116A 0712A 0201n 0627n 0726n 1222n",
+      2057: "0105T 0701A 1226T 0617p 1211p",
+      2058: "0522P 0621P 1116P 0606t 1130t",
+      2059: "0511T 1105A 0527p 1119p",
+      2060: "0430T 1024A 0415n 1009n 1108n",
+      2061: "0420T 1013A 0404t 0929t",
+      2062: "0311P 0903P 0325t 0918t",
+      2063: "0228A 0824T 0314p 0907n",
+      2064: "0217A 0812T 0202p 0728p",
+      2065: "0205P 0703P 0802P 1227P 0122t 0717t",
+      2066: "0622A 1217T 0111t 0707p 1231n",
+      2067: "0611A 1206H 0528n 0627n 1121n",
+      2068: "0531T 1124P 0517p 1109t",
+      2069: "0421P 0520P 1015P 0506t 1030t",
+      2070: "0411T 1004A 0425n 1019p",
+      2071: "0331A 0923T 0316n 0909n",
+      2072: "0319P 0912T 0304t 0828t",
+      2073: "0207P 0803T 0222t 0817t",
+      2074: "0127A 0724A 0211n 0708n 0807n",
+      2075: "0116T 0713A 0102n 0628p 1222p",
+      2076: "0106T 0601P 0701P 1126P 0617t 1210t",
+      2077: "0522T 1115A 0606p 1129p",
+      2078: "0511T 1104A 0427n 1021n 1119n",
+      2079: "0501T 1024A 0416p 1010t",
+      2080: "0321P 0913P 0404t 0929t",
+      2081: "0310A 0903T 0325p 0918n",
+      2082: "0227A 0824T 0213p 0808n",
+      2083: "0216P 0715P 0813P 0202t 0729t",
+      2084: "0107P 0703A 1227T 0122t 0717p",
+      2085: "0622A 1216A 0110n 0608n 0707n 1201n",
+      2086: "0611T 1206P 0528p 1120p",
+      2087: "0502P 0601P 1026P 0517t 1110t",
+      2088: "0421T 1014A 0505p 1030p",
+      2089: "0410A 1004T 0326n 0919n",
+      2090: "0331P 0923T 0315t 0908t",
+      2091: "0218P 0815T 0305t 0829t",
+      2092: "0207A 0803A 0223n 0719n 0817n",
+      2093: "0127T 0723A 0112n 0708p",
+      2094: "0116T 0613P 0712P 1207P 0101p 0628t 1221t",
+      2095: "0602T 1127A 0617p 1211p",
+      2096: "0522T 1115A 0507n 0606n 1031n 1129n",
+      2097: "0511T 1104A 0426p 1021t",
+      2098: "0401P 0925P 1024P 0415t 1010t",
+      2099: "0321A 0914T 0405p 0929n",
+      2100: "0310A 0904T 0224n 0819n"
+    };
     const types = { A: "Annular solar", T: "Total solar", P: "Partial solar", H: "Hybrid solar",
       n: "Penumbral lunar", p: "Partial lunar", t: "Total lunar" };
 
@@ -248,7 +346,7 @@
         }
         add(localKey(new Date(t)), name + (i % 2 ? " solstice" : " equinox"), "Seasons");
       });
-      for (const code of eclipses[y - 2021]?.split(" ") || []) {
+      for (const code of eclipses[y].split(" ")) {
         add(date(+code.slice(0, 2), +code.slice(2, 4)), types[code[4]] + " eclipse", "Sky");
       }
       for (const [m, d, label] of [[1,3,"Quadrantids"], [4,22,"Lyrids"], [5,6,"Eta Aquariids"],
@@ -425,12 +523,25 @@
     function showSun() {
       const t = Date.parse($("date").value);
       $("sun").textContent = "";
+      $("twilight").hidden = true;
       if (!coordinates || !Number.isFinite(t) || !$("date").validity.valid) return;
       const duration = n => Math.floor(n / 60) + "h " + n % 60 + "m";
       const time = instant => {
         const d = new Date(instant + 30000);
         return clock.format(d) + (localKey(d) === t ? "" : " (" + short(localKey(d)) + ")");
       };
+      const light = $("lightTimes");
+      light.replaceChildren();
+      for (const [name, angle] of [["Civil", -6], ["Nautical", -12], ["Astronomical", -18]]) {
+        const edge = daylight(t, ...coordinates, angle);
+        put(light, "p", name + (edge.polar ? " / No crossing" :
+          " dawn " + time(edge.rise) + " / dusk " + time(edge.set)));
+      }
+      const lower = daylight(t, ...coordinates, -4);
+      const upper = daylight(t, ...coordinates, 6);
+      put(light, "p", "Golden hour / " + (lower.polar || upper.polar ? "No complete window" :
+        time(lower.rise) + " to " + time(upper.rise) + " and " + time(upper.set) + " to " + time(lower.set)));
+      $("twilight").hidden = false;
       const sun = daylight(t, ...coordinates);
       const times = sun.polar ? (sun.minutes ? "Polar day" : "Polar night") :
         "Sunrise " + time(sun.rise) + " / Sunset " + time(sun.set);
@@ -480,6 +591,7 @@
     }
     function changeYear(y) {
       if (!validYear(y)) return;
+      finishLocation();
       year = y;
       const url = new URL(location.href);
       url.searchParams.set("year", y);
@@ -503,15 +615,55 @@
       };
     });
     if (coordinates) [$("lat").value, $("lon").value] = coordinates;
+    let requestId = 0;
+    function finishLocation(message = "") {
+      requestId++;
+      $("locate").disabled = false;
+      $("geoStatus").textContent = message;
+    }
+    $("locate").onclick = () => {
+      if (!checkDate($("date"))) return;
+      if (!window.isSecureContext || !navigator.geolocation) {
+        finishLocation("Location unavailable. Enter coordinates manually.");
+        return;
+      }
+      const id = ++requestId;
+      $("locate").disabled = true;
+      $("geoStatus").textContent = "Waiting for your browser's location...";
+      function fail(error) {
+        if (id !== requestId) return;
+        const reason = error.code === 1 ? "Location permission denied." :
+          error.code === 3 ? "Location timed out." : "Location unavailable.";
+        finishLocation(reason + " Enter coordinates manually or try again.");
+      }
+      try {
+        navigator.geolocation.getCurrentPosition(({ coords }) => {
+          if (id !== requestId) return;
+          if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude) ||
+              Math.abs(coords.latitude) > 90 || Math.abs(coords.longitude) > 180) return fail({});
+          $("lat").value = coords.latitude.toFixed(2);
+          $("lon").value = coords.longitude.toFixed(2);
+          $("location").requestSubmit();
+          finishLocation("Using approximate coordinates.");
+        }, fail, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+      } catch (error) { fail(error); }
+    };
     $("location").onsubmit = e => {
+      finishLocation();
       e.preventDefault();
       if (!checkDate($("date"))) return;
       coordinates = [$("lat").valueAsNumber, $("lon").valueAsNumber];
       preference("location", coordinates);
       render();
     };
-    $("location").oninput = () => { $("date").setCustomValidity(""); $("sun").textContent = ""; };
+    $("location").oninput = () => {
+      finishLocation();
+      $("date").setCustomValidity("");
+      $("sun").textContent = "";
+      $("twilight").hidden = true;
+    };
     $("clearLocation").onclick = () => {
+      finishLocation();
       coordinates = null;
       $("lat").value = $("lon").value = "";
       $("date").setCustomValidity("");

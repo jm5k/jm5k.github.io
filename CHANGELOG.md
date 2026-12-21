@@ -1,6 +1,50 @@
 ## Unreleased
 
 Date: 2026-12-21
+Short Title: Expand Almanac Astronomy and Location Options
+Summary:
+
+Added optional browser location for daylight calculations, twilight and golden
+hour estimates, and NASA eclipse dates across all 94 supported years.
+
+LCL Technical Details:
+
+- almanac.html adds a labeled one-time location button, permission status,
+  manual fallback and a native twilight disclosure. Existing form styles,
+  tokens, dark theme, navigation, layout and metadata remain unchanged.
+- The inline controller rounds detected coordinates to two decimals before
+  reusing lcl-almanac-location. Manual edits and Clear discard pending results.
+- The daylight helper accepts solar altitudes for three twilight levels and
+  golden hour. The Sky filter includes 212 solar and 214 lunar eclipses from
+  Fred Espenak's NASA GSFC decade catalogs for 2007-2100.
+
+Files Touched:
+
+- almanac.html (HTML and inline JavaScript)
+- tests/almanac.test.js
+- README.md
+- COMPONENTS.md
+- CHANGELOG.md
+
+Testing Notes:
+
+- Node coverage includes eclipse counts, date fixtures and twilight ordering.
+- Headless Chromium, Firefox and WebKit passed at 1280 and 390 pixels with
+  simulated permission denial, timeout, success, rounding, clear and late
+  responses. Manual follow-up includes native prompts and screen reader
+  announcements in Chrome, Edge and Safari.
+
+Risks & Edge Cases:
+
+- Location depends on browser permissions and a secure context. The device
+  time zone still applies. Polar dates may lack complete light windows.
+  Eclipse dates describe global events without local visibility predictions.
+
+---
+
+## Unreleased
+
+Date: 2026-12-21
 Short Title: Add Annual Almanac and Garden Planner
 Summary:
 

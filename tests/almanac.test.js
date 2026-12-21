@@ -14,8 +14,14 @@ assert.equal((home.match(/href="almanac.html"/g) || []).length, 1);
 assert.ok(html.indexOf('src="lcl-moon.js"') < html.indexOf("LCLMoon.phaseAt"));
 new vm.Script(html.split("<script>")[1].split("</script>")[0]);
 
+let solarCount = 0, lunarCount = 0;
 for (let y = 2007; y <= 2100; y++) {
     const { events, workdays } = calendar(y, false, null);
+    const eclipses = events.filter(e => e.label.endsWith(" eclipse"));
+    assert.ok(eclipses.length >= 4 && eclipses.length <= 7);
+    assert.equal(new Set(eclipses.map(e => e.t)).size, eclipses.length);
+    solarCount += eclipses.filter(e => e.label.endsWith("solar eclipse")).length;
+    lunarCount += eclipses.filter(e => e.label.endsWith("lunar eclipse")).length;
     assert.ok(workdays >= 248 && workdays <= 253);
     assert.equal(events.filter(e => e.group === "Seasons").length, 8);
     for (const marker of ["(full)", "New moon"]) {
@@ -27,7 +33,12 @@ for (let y = 2007; y <= 2100; y++) {
         if (i) assert.ok(events[i - 1].t <= t);
     });
 }
+assert.equal(solarCount, 212);
+assert.equal(lunarCount, 214);
 const has = (rows, date, label) => rows.some(e => iso(e.t) === date && e.label === label);
+assert.ok(has(calendar(2007).events, "2007-03-03", "Total lunar eclipse"));
+assert.ok(has(calendar(2045).events, "2045-08-12", "Total solar eclipse"));
+assert.ok(has(calendar(2100).events, "2100-09-04", "Total solar eclipse"));
 const a = calendar(2027, false, null);
 assert.equal(a.workdays, 249);
 assert.ok(has(a.events, "2027-12-31", "New Year's Day (observed)"));
@@ -40,6 +51,11 @@ assert.ok(has(b.events, "2028-04-06", "Start tomatoes indoors"));
 assert.ok(!calendar(2020).events.some(e => e.label.includes("Juneteenth")));
 const june = Date.UTC(2026, 5, 21);
 const ny = daylight(june, 40.71, -74.01);
+const edges = [-18, -12, -6, -4, -0.833, 6].map(angle => daylight(june, 40.71, -74.01, angle));
+for (let i = 1; i < edges.length; i++) {
+    assert.ok(edges[i].rise > edges[i - 1].rise && edges[i].set < edges[i - 1].set);
+}
+assert.ok(daylight(june, 65, 0, -18).polar);
 assert.ok(Math.abs(ny.minutes - 906) <= 3);
 assert.ok(Math.abs(ny.rise - (june + 565 * 60000)) < 4 * 60000);
 assert.equal(daylight(june, 80, 0).minutes, 1440);
